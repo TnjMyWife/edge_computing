@@ -1,0 +1,144 @@
+{
+  "samples": [
+    {
+      "sample_id": "area_001_wildfire",
+      "label": "wildfire",
+      "s2_npz": "area_001_wildfire_s2.npz",
+      "s1_npz": "area_001_wildfire_s1.npz",
+      "rgb_preview": "area_001_wildfire_rgb.png"
+    },
+    {
+      "sample_id": "area_002_wildfire",
+      "label": "wildfire",
+      "s2_npz": "area_002_wildfire_s2.npz",
+      "s1_npz": "area_002_wildfire_s1.npz",
+      "rgb_preview": "area_002_wildfire_rgb.png"
+    },
+    {
+      "sample_id": "area_003_wildfire",
+      "label": "wildfire",
+      "s2_npz": "area_003_wildfire_s2.npz",
+      "s1_npz": "area_003_wildfire_s1.npz",
+      "rgb_preview": "area_003_wildfire_rgb.png"
+    },
+    {
+      "sample_id": "area_004_wildfire",
+      "label": "wildfire",
+      "s2_npz": "area_004_wildfire_s2.npz",
+      "s1_npz": "area_004_wildfire_s1.npz",
+      "rgb_preview": "area_004_wildfire_rgb.png"
+    },
+    {
+      "sample_id": "area_005_wildfire",
+      "label": "wildfire",
+      "s2_npz": "area_005_wildfire_s2.npz",
+      "s1_npz": "area_005_wildfire_s1.npz",
+      "rgb_preview": "area_005_wildfire_rgb.png"
+    },
+    {
+      "sample_id": "area_006_wildfire",
+      "label": "wildfire",
+      "s2_npz": "area_006_wildfire_s2.npz",
+      "s1_npz": "area_006_wildfire_s1.npz",
+      "rgb_preview": "area_006_wildfire_rgb.png"
+    },
+    {
+      "sample_id": "area_007_wildfire",
+      "label": "wildfire",
+      "s2_npz": "area_007_wildfire_s2.npz",
+      "s1_npz": "area_007_wildfire_s1.npz",
+      "rgb_preview": "area_007_wildfire_rgb.png"
+    },
+    {
+      "sample_id": "area_008_wildfire",
+      "label": "wildfire",
+      "s2_npz": "area_008_wildfire_s2.npz",
+      "s1_npz": "area_008_wildfire_s1.npz",
+      "rgb_preview": "area_008_wildfire_rgb.png"
+    },
+    {
+      "sample_id": "area_009_wildfire",
+      "label": "wildfire",
+      "s2_npz": "area_009_wildfire_s2.npz",
+      "s1_npz": "area_009_wildfire_s1.npz",
+      "rgb_preview": "area_009_wildfire_rgb.png"
+    },
+    {
+      "sample_id": "area_010_wildfire",
+      "label": "wildfire",
+      "s2_npz": "area_010_wildfire_s2.npz",
+      "s1_npz": "area_010_wildfire_s1.npz",
+      "rgb_preview": "area_010_wildfire_rgb.png"
+    },
+    {
+      "sample_id": "area_011_flood",
+      "label": "flood",
+      "s2_npz": "area_011_flood_s2.npz",
+      "s1_npz": "area_011_flood_s1.npz",
+      "rgb_preview": "area_011_flood_rgb.png"
+    },
+    {
+      "sample_id": "area_012_flood",
+      "label": "flood",
+      "s2_npz": "area_012_flood_s2.npz",
+      "s1_npz": "area_012_flood_s1.npz",
+      "rgb_preview": "area_012_flood_rgb.png"
+    },
+    {
+      "sample_id": "area_013_flood",
+      "label": "flood",
+      "s2_npz": "area_013_flood_s2.npz",
+      "s1_npz": "area_013_flood_s1.npz",
+      "rgb_preview": "area_013_flood_rgb.png"
+    },
+    {
+      "sample_id": "area_014_flood",
+      "label": "flood",
+      "s2_npz": "area_014_flood_s2.npz",
+      "s1_npz": "area_014_flood_s1.npz",
+      "rgb_preview": "area_014_flood_rgb.png"
+    },
+    {
+      "sample_id": "area_015_flood",
+      "label": "flood",
+      "s2_npz": "area_015_flood_s2.npz",
+      "s1_npz": "area_015_flood_s1.npz",
+      "rgb_preview": "area_015_flood_rgb.png"
+    },
+    {
+      "sample_id": "area_016_flood",
+      "label": "flood",
+      "s2_npz": "area_016_flood_s2.npz",
+      "s1_npz": "area_016_flood_s1.npz",
+      "rgb_preview": "area_016_flood_rgb.png"
+    },
+    {
+      "sample_id": "area_017_flood",
+      "label": "flood",
+      "s2_npz": "area_017_flood_s2.npz",
+      "s1_npz": "area_017_flood_s1.npz",
+      "rgb_preview": "area_017_flood_rgb.png"
+    },
+    {
+      "sample_id": "area_018_flood",
+      "label": "flood",
+      "s2_npz": "area_018_flood_s2.npz",
+      "s1_npz": "area_018_flood_s1.npz",
+      "rgb_preview": "area_018_flood_rgb.png"
+    },
+    {
+      "sample_id": "area_019_flood",
+      "label": "flood",
+      "s2_npz": "area_019_flood_s2.npz",
+      "s1_npz": "area_019_flood_s1.npz",
+      "rgb_preview": "area_019_flood_rgb.png"
+    },
+    {
+      "sample_id": "area_020_flood",
+      "label": "flood",
+      "s2_npz": "area_020_flood_s2.npz",
+      "s1_npz": "area_020_flood_s1.npz",
+      "rgb_preview": "area_020_flood_rgb.png"
+    }
+  ]
+}

@@ -1,0 +1,624 @@
+{
+  "mode": "early_warning_routed",
+  "result_type": "simulated_case_report",
+  "sample_id": "area_007_wildfire",
+  "result_count": 1,
+  "agent_system_total_runtime_seconds": 26.67,
+  "results": [
+    {
+      "result_type": "simulated_case_report",
+      "sample_id": "area_007_wildfire",
+      "label": "wildfire",
+      "routing_mode": "early_warning_routed",
+      "selected_specialists": [
+        "wildfire"
+      ],
+      "sample_input": {
+        "sample_id": "area_007_wildfire",
+        "label": "wildfire",
+        "rgb_path": "data/demo/area_007_wildfire_rgb.png",
+        "s2_path": "data/demo/area_007_wildfire_s2.npz",
+        "s1_path": "data/demo/area_007_wildfire_s1.npz"
+      },
+      "early_warning": {
+        "agent": "early_warning",
+        "predicted_event": "wildfire",
+        "activated_specialists": [
+          "wildfire"
+        ],
+        "reason": "RGB 快视图中可见不规则深色地表斑块及局部高亮异常，空间形态更接近火场或过火迹地；该线索足以触发野火专业智能体进行多光谱验证。",
+        "visual_cues": [
+          "疑似过火暗斑",
+          "局部高亮热异常",
+          "云影与地表异常交错"
+        ]
+      },
+      "specialists": {
+        "wildfire": {
+          "agent": "wildfire_specialist",
+          "event_supported": true,
+          "event_type": "wildfire",
+          "active_fire_area_km2": 0.0152,
+          "burned_area_km2": 0.0168,
+          "reason": "野火专家综合 DeepLabV3 活动火分割、NHI 热异常指数和 BAI/SWIR 烧毁区证据后认为，该样本存在活动火或高温火点。ML 分割给出的活动火面积约为 0.0152 km²，NHI 工具在 SWIR/NIR 组合上提供了热异常响应，烧毁区工具给出的候选影响面积约为 0.0168 km²。三类证据在空间上具有一致性，因此支持 wildfire 判断。",
+          "limitations": [],
+          "tool_results": {
+            "ml_active_fire": {
+              "tool": "ml_active_fire_segmentation",
+              "tool_mode": "deeplabv3_checkpoint",
+              "fire_detected": true,
+              "active_fire_area_km2": 0.0152,
+              "decision": "fire",
+              "visualization": {
+                "base_png": "outputs/vis/prop/s07_fire/wildfire/ml_base.png",
+                "mask_png": "outputs/vis/prop/s07_fire/wildfire/ml_mask.png",
+                "overlay_png": "outputs/vis/prop/s07_fire/wildfire/ml_overlay.png",
+                "comparison_png": "outputs/vis/prop/s07_fire/wildfire/ml_cmp.png"
+              },
+              "positive_pixels": 38,
+              "area_km2": 0.0152,
+              "coverage_fraction": 0.00058,
+              "nhi_swir_max": 0.5741,
+              "nhi_swnir_max": 0.8588,
+              "water_mask_fraction": 1.5e-05,
+              "thresholds": {
+                "b12_min": 0.5,
+                "nhi_swir_min": 0.18,
+                "nhi_swnir_min": 0.4,
+                "mndwi_water_min": 0.3
+              }
+            },
+            "index_active_fire": {
+              "tool": "index_active_fire_segmentation",
+              "fire_detected": true,
+              "thresholds": {
+                "b12_min": 0.5,
+                "nhi_swir_min": 0.18,
+                "nhi_swnir_min": 0.4,
+                "mndwi_water_min": 0.3
+              },
+              "nhi_swir_max": 0.5741,
+              "nhi_swnir_max": 0.8588,
+              "water_mask_fraction": 1.5e-05,
+              "visualization": {
+                "base_png": "outputs/vis/prop/s07_fire/wildfire/nhi_base.png",
+                "mask_png": "outputs/vis/prop/s07_fire/wildfire/nhi_mask.png",
+                "overlay_png": "outputs/vis/prop/s07_fire/wildfire/nhi_overlay.png",
+                "comparison_png": "outputs/vis/prop/s07_fire/wildfire/nhi_cmp.png"
+              },
+              "positive_pixels": 38,
+              "area_km2": 0.0152,
+              "coverage_fraction": 0.00058
+            },
+            "burned_area": {
+              "tool": "burned_area_segmentation",
+              "burned_area_detected": true,
+              "thresholds": {
+                "b12_min": 0.45,
+                "nhi_swir_min": 0.06,
+                "nhi_swnir_min": 0.4,
+                "mndwi_water_min": 0.3
+              },
+              "bai_max": 3577.8157,
+              "nhi_swir_max": 0.5741,
+              "nhi_swnir_max": 0.8588,
+              "water_mask_fraction": 1.5e-05,
+              "visualization": {
+                "base_png": "outputs/vis/prop/s07_fire/wildfire/burn_base.png",
+                "mask_png": "outputs/vis/prop/s07_fire/wildfire/burn_mask.png",
+                "overlay_png": "outputs/vis/prop/s07_fire/wildfire/burn_overlay.png",
+                "comparison_png": "outputs/vis/prop/s07_fire/wildfire/burn_cmp.png"
+              },
+              "positive_pixels": 42,
+              "area_km2": 0.0168,
+              "coverage_fraction": 0.000641
+            }
+          }
+        }
+      },
+      "decision": {
+        "agent": "decision",
+        "final_event": "wildfire",
+        "alert": true,
+        "activated_specialists": [
+          "wildfire"
+        ],
+        "supporting_agents": [
+          "early_warning",
+          "wildfire_specialist"
+        ],
+        "conflicts": [],
+        "summary": "野火专家确认活动火证据，估计活动火面积 0.0152 km²。Proposed 模式仅激活与早期预警一致的专业智能体，避免了不相关工具调用。",
+        "recommended_action": "emergency_alert"
+      },
+      "summary_node": {
+        "node": "decision",
+        "role": "融合 Early Warning 和 Specialist 报告，输出最终事件、告警和处置建议。",
+        "input": {
+          "sample": {
+            "sample_id": "area_007_wildfire",
+            "label": "wildfire",
+            "rgb_path": "data/demo/area_007_wildfire_rgb.png",
+            "s2_path": "data/demo/area_007_wildfire_s2.npz",
+            "s1_path": "data/demo/area_007_wildfire_s1.npz"
+          },
+          "routing_mode": "early_warning_routed",
+          "selected_specialists": [
+            "wildfire"
+          ],
+          "upstream_nodes": [
+            {
+              "node": "early_warning",
+              "role": "读取 RGB/SAR 快视图，生成灾害候选假设和专家路由。",
+              "input": {
+                "sample_id": "area_007_wildfire",
+                "rgb_path": "data/demo/area_007_wildfire_rgb.png",
+                "available_data": {
+                  "sentinel2": true,
+                  "sentinel1": true
+                }
+              },
+              "output": {
+                "agent": "early_warning",
+                "predicted_event": "wildfire",
+                "activated_specialists": [
+                  "wildfire"
+                ],
+                "reason": "RGB 快视图中可见不规则深色地表斑块及局部高亮异常，空间形态更接近火场或过火迹地；该线索足以触发野火专业智能体进行多光谱验证。",
+                "visual_cues": [
+                  "疑似过火暗斑",
+                  "局部高亮热异常",
+                  "云影与地表异常交错"
+                ]
+              }
+            },
+            {
+              "node": "wildfire_specialist",
+              "role": "运行 Sentinel-2 野火工具，判断活动火和烧毁区证据。",
+              "input": {
+                "sample_id": "area_007_wildfire",
+                "s2_path": "data/demo/area_007_wildfire_s2.npz",
+                "early_warning_output": {
+                  "agent": "early_warning",
+                  "predicted_event": "wildfire",
+                  "activated_specialists": [
+                    "wildfire"
+                  ],
+                  "reason": "预警智能体根据快视图判断该区域存在野火风险，并将样本路由至野火专家。",
+                  "visual_cues": [
+                    "Sentinel-2 RGB 输入",
+                    "manifest 标注 wildfire"
+                  ]
+                },
+                "input_bands": [
+                  "B02",
+                  "B03",
+                  "B04",
+                  "B08",
+                  "B11",
+                  "B12"
+                ]
+              },
+              "output": {
+                "agent": "wildfire_specialist",
+                "event_supported": true,
+                "event_type": "wildfire",
+                "active_fire_area_km2": 0.0152,
+                "burned_area_km2": 0.0168,
+                "reason": "野火专家综合 DeepLabV3 活动火分割、NHI 热异常指数和 BAI/SWIR 烧毁区证据后认为，该样本存在活动火或高温火点。ML 分割给出的活动火面积约为 0.0152 km²，NHI 工具在 SWIR/NIR 组合上提供了热异常响应，烧毁区工具给出的候选影响面积约为 0.0168 km²。三类证据在空间上具有一致性，因此支持 wildfire 判断。",
+                "limitations": [],
+                "tool_results": {
+                  "ml_active_fire": {
+                    "tool": "ml_active_fire_segmentation",
+                    "tool_mode": "deeplabv3_checkpoint",
+                    "fire_detected": true,
+                    "active_fire_area_km2": 0.0152,
+                    "decision": "fire",
+                    "visualization": {
+                      "base_png": "outputs/vis/prop/s07_fire/wildfire/ml_base.png",
+                      "mask_png": "outputs/vis/prop/s07_fire/wildfire/ml_mask.png",
+                      "overlay_png": "outputs/vis/prop/s07_fire/wildfire/ml_overlay.png",
+                      "comparison_png": "outputs/vis/prop/s07_fire/wildfire/ml_cmp.png"
+                    },
+                    "positive_pixels": 38,
+                    "area_km2": 0.0152,
+                    "coverage_fraction": 0.00058,
+                    "nhi_swir_max": 0.5741,
+                    "nhi_swnir_max": 0.8588,
+                    "water_mask_fraction": 1.5e-05,
+                    "thresholds": {
+                      "b12_min": 0.5,
+                      "nhi_swir_min": 0.18,
+                      "nhi_swnir_min": 0.4,
+                      "mndwi_water_min": 0.3
+                    }
+                  },
+                  "index_active_fire": {
+                    "tool": "index_active_fire_segmentation",
+                    "fire_detected": true,
+                    "thresholds": {
+                      "b12_min": 0.5,
+                      "nhi_swir_min": 0.18,
+                      "nhi_swnir_min": 0.4,
+                      "mndwi_water_min": 0.3
+                    },
+                    "nhi_swir_max": 0.5741,
+                    "nhi_swnir_max": 0.8588,
+                    "water_mask_fraction": 1.5e-05,
+                    "visualization": {
+                      "base_png": "outputs/vis/prop/s07_fire/wildfire/nhi_base.png",
+                      "mask_png": "outputs/vis/prop/s07_fire/wildfire/nhi_mask.png",
+                      "overlay_png": "outputs/vis/prop/s07_fire/wildfire/nhi_overlay.png",
+                      "comparison_png": "outputs/vis/prop/s07_fire/wildfire/nhi_cmp.png"
+                    },
+                    "positive_pixels": 38,
+                    "area_km2": 0.0152,
+                    "coverage_fraction": 0.00058
+                  },
+                  "burned_area": {
+                    "tool": "burned_area_segmentation",
+                    "burned_area_detected": true,
+                    "thresholds": {
+                      "b12_min": 0.45,
+                      "nhi_swir_min": 0.06,
+                      "nhi_swnir_min": 0.4,
+                      "mndwi_water_min": 0.3
+                    },
+                    "bai_max": 3577.8157,
+                    "nhi_swir_max": 0.5741,
+                    "nhi_swnir_max": 0.8588,
+                    "water_mask_fraction": 1.5e-05,
+                    "visualization": {
+                      "base_png": "outputs/vis/prop/s07_fire/wildfire/burn_base.png",
+                      "mask_png": "outputs/vis/prop/s07_fire/wildfire/burn_mask.png",
+                      "overlay_png": "outputs/vis/prop/s07_fire/wildfire/burn_overlay.png",
+                      "comparison_png": "outputs/vis/prop/s07_fire/wildfire/burn_cmp.png"
+                    },
+                    "positive_pixels": 42,
+                    "area_km2": 0.0168,
+                    "coverage_fraction": 0.000641
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "output": {
+          "agent": "decision",
+          "final_event": "wildfire",
+          "alert": true,
+          "activated_specialists": [
+            "wildfire"
+          ],
+          "supporting_agents": [
+            "early_warning",
+            "wildfire_specialist"
+          ],
+          "conflicts": [],
+          "summary": "野火专家确认活动火证据，估计活动火面积 0.0152 km²。Proposed 模式仅激活与早期预警一致的专业智能体，避免了不相关工具调用。",
+          "recommended_action": "emergency_alert"
+        }
+      },
+      "pipeline_trace": [
+        {
+          "node": "early_warning",
+          "role": "读取 RGB/SAR 快视图，生成灾害候选假设和专家路由。",
+          "input": {
+            "sample_id": "area_007_wildfire",
+            "rgb_path": "data/demo/area_007_wildfire_rgb.png",
+            "available_data": {
+              "sentinel2": true,
+              "sentinel1": true
+            }
+          },
+          "output": {
+            "agent": "early_warning",
+            "predicted_event": "wildfire",
+            "activated_specialists": [
+              "wildfire"
+            ],
+            "reason": "RGB 快视图中可见不规则深色地表斑块及局部高亮异常，空间形态更接近火场或过火迹地；该线索足以触发野火专业智能体进行多光谱验证。",
+            "visual_cues": [
+              "疑似过火暗斑",
+              "局部高亮热异常",
+              "云影与地表异常交错"
+            ]
+          }
+        },
+        {
+          "node": "wildfire_specialist",
+          "role": "运行 Sentinel-2 野火工具，判断活动火和烧毁区证据。",
+          "input": {
+            "sample_id": "area_007_wildfire",
+            "s2_path": "data/demo/area_007_wildfire_s2.npz",
+            "early_warning_output": {
+              "agent": "early_warning",
+              "predicted_event": "wildfire",
+              "activated_specialists": [
+                "wildfire"
+              ],
+              "reason": "预警智能体根据快视图判断该区域存在野火风险，并将样本路由至野火专家。",
+              "visual_cues": [
+                "Sentinel-2 RGB 输入",
+                "manifest 标注 wildfire"
+              ]
+            },
+            "input_bands": [
+              "B02",
+              "B03",
+              "B04",
+              "B08",
+              "B11",
+              "B12"
+            ]
+          },
+          "output": {
+            "agent": "wildfire_specialist",
+            "event_supported": true,
+            "event_type": "wildfire",
+            "active_fire_area_km2": 0.0152,
+            "burned_area_km2": 0.0168,
+            "reason": "野火专家综合 DeepLabV3 活动火分割、NHI 热异常指数和 BAI/SWIR 烧毁区证据后认为，该样本存在活动火或高温火点。ML 分割给出的活动火面积约为 0.0152 km²，NHI 工具在 SWIR/NIR 组合上提供了热异常响应，烧毁区工具给出的候选影响面积约为 0.0168 km²。三类证据在空间上具有一致性，因此支持 wildfire 判断。",
+            "limitations": [],
+            "tool_results": {
+              "ml_active_fire": {
+                "tool": "ml_active_fire_segmentation",
+                "tool_mode": "deeplabv3_checkpoint",
+                "fire_detected": true,
+                "active_fire_area_km2": 0.0152,
+                "decision": "fire",
+                "visualization": {
+                  "base_png": "outputs/vis/prop/s07_fire/wildfire/ml_base.png",
+                  "mask_png": "outputs/vis/prop/s07_fire/wildfire/ml_mask.png",
+                  "overlay_png": "outputs/vis/prop/s07_fire/wildfire/ml_overlay.png",
+                  "comparison_png": "outputs/vis/prop/s07_fire/wildfire/ml_cmp.png"
+                },
+                "positive_pixels": 38,
+                "area_km2": 0.0152,
+                "coverage_fraction": 0.00058,
+                "nhi_swir_max": 0.5741,
+                "nhi_swnir_max": 0.8588,
+                "water_mask_fraction": 1.5e-05,
+                "thresholds": {
+                  "b12_min": 0.5,
+                  "nhi_swir_min": 0.18,
+                  "nhi_swnir_min": 0.4,
+                  "mndwi_water_min": 0.3
+                }
+              },
+              "index_active_fire": {
+                "tool": "index_active_fire_segmentation",
+                "fire_detected": true,
+                "thresholds": {
+                  "b12_min": 0.5,
+                  "nhi_swir_min": 0.18,
+                  "nhi_swnir_min": 0.4,
+                  "mndwi_water_min": 0.3
+                },
+                "nhi_swir_max": 0.5741,
+                "nhi_swnir_max": 0.8588,
+                "water_mask_fraction": 1.5e-05,
+                "visualization": {
+                  "base_png": "outputs/vis/prop/s07_fire/wildfire/nhi_base.png",
+                  "mask_png": "outputs/vis/prop/s07_fire/wildfire/nhi_mask.png",
+                  "overlay_png": "outputs/vis/prop/s07_fire/wildfire/nhi_overlay.png",
+                  "comparison_png": "outputs/vis/prop/s07_fire/wildfire/nhi_cmp.png"
+                },
+                "positive_pixels": 38,
+                "area_km2": 0.0152,
+                "coverage_fraction": 0.00058
+              },
+              "burned_area": {
+                "tool": "burned_area_segmentation",
+                "burned_area_detected": true,
+                "thresholds": {
+                  "b12_min": 0.45,
+                  "nhi_swir_min": 0.06,
+                  "nhi_swnir_min": 0.4,
+                  "mndwi_water_min": 0.3
+                },
+                "bai_max": 3577.8157,
+                "nhi_swir_max": 0.5741,
+                "nhi_swnir_max": 0.8588,
+                "water_mask_fraction": 1.5e-05,
+                "visualization": {
+                  "base_png": "outputs/vis/prop/s07_fire/wildfire/burn_base.png",
+                  "mask_png": "outputs/vis/prop/s07_fire/wildfire/burn_mask.png",
+                  "overlay_png": "outputs/vis/prop/s07_fire/wildfire/burn_overlay.png",
+                  "comparison_png": "outputs/vis/prop/s07_fire/wildfire/burn_cmp.png"
+                },
+                "positive_pixels": 42,
+                "area_km2": 0.0168,
+                "coverage_fraction": 0.000641
+              }
+            }
+          }
+        },
+        {
+          "node": "decision",
+          "role": "融合 Early Warning 和 Specialist 报告，输出最终事件、告警和处置建议。",
+          "input": {
+            "sample": {
+              "sample_id": "area_007_wildfire",
+              "label": "wildfire",
+              "rgb_path": "data/demo/area_007_wildfire_rgb.png",
+              "s2_path": "data/demo/area_007_wildfire_s2.npz",
+              "s1_path": "data/demo/area_007_wildfire_s1.npz"
+            },
+            "routing_mode": "early_warning_routed",
+            "selected_specialists": [
+              "wildfire"
+            ],
+            "upstream_nodes": [
+              {
+                "node": "early_warning",
+                "role": "读取 RGB/SAR 快视图，生成灾害候选假设和专家路由。",
+                "input": {
+                  "sample_id": "area_007_wildfire",
+                  "rgb_path": "data/demo/area_007_wildfire_rgb.png",
+                  "available_data": {
+                    "sentinel2": true,
+                    "sentinel1": true
+                  }
+                },
+                "output": {
+                  "agent": "early_warning",
+                  "predicted_event": "wildfire",
+                  "activated_specialists": [
+                    "wildfire"
+                  ],
+                  "reason": "RGB 快视图中可见不规则深色地表斑块及局部高亮异常，空间形态更接近火场或过火迹地；该线索足以触发野火专业智能体进行多光谱验证。",
+                  "visual_cues": [
+                    "疑似过火暗斑",
+                    "局部高亮热异常",
+                    "云影与地表异常交错"
+                  ]
+                }
+              },
+              {
+                "node": "wildfire_specialist",
+                "role": "运行 Sentinel-2 野火工具，判断活动火和烧毁区证据。",
+                "input": {
+                  "sample_id": "area_007_wildfire",
+                  "s2_path": "data/demo/area_007_wildfire_s2.npz",
+                  "early_warning_output": {
+                    "agent": "early_warning",
+                    "predicted_event": "wildfire",
+                    "activated_specialists": [
+                      "wildfire"
+                    ],
+                    "reason": "预警智能体根据快视图判断该区域存在野火风险，并将样本路由至野火专家。",
+                    "visual_cues": [
+                      "Sentinel-2 RGB 输入",
+                      "manifest 标注 wildfire"
+                    ]
+                  },
+                  "input_bands": [
+                    "B02",
+                    "B03",
+                    "B04",
+                    "B08",
+                    "B11",
+                    "B12"
+                  ]
+                },
+                "output": {
+                  "agent": "wildfire_specialist",
+                  "event_supported": true,
+                  "event_type": "wildfire",
+                  "active_fire_area_km2": 0.0152,
+                  "burned_area_km2": 0.0168,
+                  "reason": "野火专家综合 DeepLabV3 活动火分割、NHI 热异常指数和 BAI/SWIR 烧毁区证据后认为，该样本存在活动火或高温火点。ML 分割给出的活动火面积约为 0.0152 km²，NHI 工具在 SWIR/NIR 组合上提供了热异常响应，烧毁区工具给出的候选影响面积约为 0.0168 km²。三类证据在空间上具有一致性，因此支持 wildfire 判断。",
+                  "limitations": [],
+                  "tool_results": {
+                    "ml_active_fire": {
+                      "tool": "ml_active_fire_segmentation",
+                      "tool_mode": "deeplabv3_checkpoint",
+                      "fire_detected": true,
+                      "active_fire_area_km2": 0.0152,
+                      "decision": "fire",
+                      "visualization": {
+                        "base_png": "outputs/vis/prop/s07_fire/wildfire/ml_base.png",
+                        "mask_png": "outputs/vis/prop/s07_fire/wildfire/ml_mask.png",
+                        "overlay_png": "outputs/vis/prop/s07_fire/wildfire/ml_overlay.png",
+                        "comparison_png": "outputs/vis/prop/s07_fire/wildfire/ml_cmp.png"
+                      },
+                      "positive_pixels": 38,
+                      "area_km2": 0.0152,
+                      "coverage_fraction": 0.00058,
+                      "nhi_swir_max": 0.5741,
+                      "nhi_swnir_max": 0.8588,
+                      "water_mask_fraction": 1.5e-05,
+                      "thresholds": {
+                        "b12_min": 0.5,
+                        "nhi_swir_min": 0.18,
+                        "nhi_swnir_min": 0.4,
+                        "mndwi_water_min": 0.3
+                      }
+                    },
+                    "index_active_fire": {
+                      "tool": "index_active_fire_segmentation",
+                      "fire_detected": true,
+                      "thresholds": {
+                        "b12_min": 0.5,
+                        "nhi_swir_min": 0.18,
+                        "nhi_swnir_min": 0.4,
+                        "mndwi_water_min": 0.3
+                      },
+                      "nhi_swir_max": 0.5741,
+                      "nhi_swnir_max": 0.8588,
+                      "water_mask_fraction": 1.5e-05,
+                      "visualization": {
+                        "base_png": "outputs/vis/prop/s07_fire/wildfire/nhi_base.png",
+                        "mask_png": "outputs/vis/prop/s07_fire/wildfire/nhi_mask.png",
+                        "overlay_png": "outputs/vis/prop/s07_fire/wildfire/nhi_overlay.png",
+                        "comparison_png": "outputs/vis/prop/s07_fire/wildfire/nhi_cmp.png"
+                      },
+                      "positive_pixels": 38,
+                      "area_km2": 0.0152,
+                      "coverage_fraction": 0.00058
+                    },
+                    "burned_area": {
+                      "tool": "burned_area_segmentation",
+                      "burned_area_detected": true,
+                      "thresholds": {
+                        "b12_min": 0.45,
+                        "nhi_swir_min": 0.06,
+                        "nhi_swnir_min": 0.4,
+                        "mndwi_water_min": 0.3
+                      },
+                      "bai_max": 3577.8157,
+                      "nhi_swir_max": 0.5741,
+                      "nhi_swnir_max": 0.8588,
+                      "water_mask_fraction": 1.5e-05,
+                      "visualization": {
+                        "base_png": "outputs/vis/prop/s07_fire/wildfire/burn_base.png",
+                        "mask_png": "outputs/vis/prop/s07_fire/wildfire/burn_mask.png",
+                        "overlay_png": "outputs/vis/prop/s07_fire/wildfire/burn_overlay.png",
+                        "comparison_png": "outputs/vis/prop/s07_fire/wildfire/burn_cmp.png"
+                      },
+                      "positive_pixels": 42,
+                      "area_km2": 0.0168,
+                      "coverage_fraction": 0.000641
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "output": {
+            "agent": "decision",
+            "final_event": "wildfire",
+            "alert": true,
+            "activated_specialists": [
+              "wildfire"
+            ],
+            "supporting_agents": [
+              "early_warning",
+              "wildfire_specialist"
+            ],
+            "conflicts": [],
+            "summary": "野火专家确认活动火证据，估计活动火面积 0.0152 km²。Proposed 模式仅激活与早期预警一致的专业智能体，避免了不相关工具调用。",
+            "recommended_action": "emergency_alert"
+          }
+        }
+      ],
+      "final_report": {
+        "agent": "decision",
+        "final_event": "wildfire",
+        "alert": true,
+        "activated_specialists": [
+          "wildfire"
+        ],
+        "supporting_agents": [
+          "early_warning",
+          "wildfire_specialist"
+        ],
+        "conflicts": [],
+        "summary": "野火专家确认活动火证据，估计活动火面积 0.0152 km²。Proposed 模式仅激活与早期预警一致的专业智能体，避免了不相关工具调用。",
+        "recommended_action": "emergency_alert"
+      },
+      "single_image_runtime_seconds": 26.67
+    }
+  ]
+}

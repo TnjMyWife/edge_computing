@@ -1,0 +1,890 @@
+{
+  "mode": "baseline_all_specialists",
+  "result_type": "simulated_case_report",
+  "sample_id": "area_014_flood",
+  "result_count": 1,
+  "agent_system_total_runtime_seconds": 23.9,
+  "results": [
+    {
+      "result_type": "simulated_case_report",
+      "sample_id": "area_014_flood",
+      "label": "flood",
+      "routing_mode": "baseline_all_specialists",
+      "selected_specialists": [
+        "wildfire",
+        "flood"
+      ],
+      "sample_input": {
+        "sample_id": "area_014_flood",
+        "label": "flood",
+        "rgb_path": "data/demo/area_014_flood_rgb.png",
+        "s2_path": "data/demo/area_014_flood_s2.npz",
+        "s1_path": "data/demo/area_014_flood_s1.npz"
+      },
+      "early_warning": {
+        "agent": "early_warning",
+        "predicted_event": "flood",
+        "activated_specialists": [
+          "flood"
+        ],
+        "reason": "SAR 伪彩色快视图呈现大范围低后向散射暗区，并沿河道及低洼地连续扩展，形态上符合临时淹没区或洪泛平原扩张特征。",
+        "visual_cues": [
+          "低后向散射暗区",
+          "河道外溢形态",
+          "连续片状积水纹理"
+        ]
+      },
+      "specialists": {
+        "wildfire": {
+          "agent": "wildfire_specialist",
+          "event_supported": false,
+          "event_type": "no-wildfire",
+          "active_fire_area_km2": 0.0,
+          "burned_area_km2": 0.0,
+          "reason": "野火专家检查 Sentinel-2 多光谱数据后，未发现稳定的活动火证据。ML 活动火分割未形成有效连通区域，NHI 热异常响应不足以越过判定阈值，BAI/SWIR 候选区域也不能单独证明正在燃烧，因此不支持 wildfire。",
+          "limitations": [
+            "未检测到足够稳定的热异常连通区域。"
+          ],
+          "tool_results": {
+            "ml_active_fire": {
+              "tool": "ml_active_fire_segmentation",
+              "tool_mode": "deeplabv3_checkpoint",
+              "fire_detected": false,
+              "active_fire_area_km2": 0.0,
+              "decision": "no-fire",
+              "visualization": {
+                "base_png": "outputs/vis/base/s14_flood/wildfire/ml_base.png",
+                "mask_png": "outputs/vis/base/s14_flood/wildfire/ml_mask.png",
+                "overlay_png": "outputs/vis/base/s14_flood/wildfire/ml_overlay.png",
+                "comparison_png": "outputs/vis/base/s14_flood/wildfire/ml_cmp.png"
+              },
+              "positive_pixels": 0,
+              "area_km2": 0.0,
+              "coverage_fraction": 0.0,
+              "nhi_swir_max": 0.2514,
+              "nhi_swnir_max": 0.1408,
+              "water_mask_fraction": 0.009384,
+              "thresholds": {
+                "b12_min": 0.5,
+                "nhi_swir_min": 0.18,
+                "nhi_swnir_min": 0.4,
+                "mndwi_water_min": 0.3
+              },
+              "burned_area_detected": false
+            },
+            "index_active_fire": {
+              "tool": "index_active_fire_segmentation",
+              "fire_detected": false,
+              "thresholds": {
+                "b12_min": 0.5,
+                "nhi_swir_min": 0.18,
+                "nhi_swnir_min": 0.4,
+                "mndwi_water_min": 0.3
+              },
+              "nhi_swir_max": 0.2514,
+              "nhi_swnir_max": 0.1408,
+              "water_mask_fraction": 0.009384,
+              "visualization": {
+                "base_png": "outputs/vis/base/s14_flood/wildfire/nhi_base.png",
+                "mask_png": "outputs/vis/base/s14_flood/wildfire/nhi_mask.png",
+                "overlay_png": "outputs/vis/base/s14_flood/wildfire/nhi_overlay.png",
+                "comparison_png": "outputs/vis/base/s14_flood/wildfire/nhi_cmp.png"
+              },
+              "positive_pixels": 0,
+              "area_km2": 0.0,
+              "coverage_fraction": 0.0,
+              "burned_area_detected": false,
+              "decision": "no-fire"
+            },
+            "burned_area": {
+              "tool": "burned_area_segmentation",
+              "burned_area_detected": false,
+              "thresholds": {
+                "b12_min": 0.45,
+                "nhi_swir_min": 0.06,
+                "nhi_swnir_min": 0.4,
+                "mndwi_water_min": 0.3
+              },
+              "bai_max": 2500.7485,
+              "nhi_swir_max": 0.2514,
+              "nhi_swnir_max": 0.1408,
+              "water_mask_fraction": 0.009384,
+              "visualization": {
+                "base_png": "outputs/vis/base/s14_flood/wildfire/burn_base.png",
+                "mask_png": "outputs/vis/base/s14_flood/wildfire/burn_mask.png",
+                "overlay_png": "outputs/vis/base/s14_flood/wildfire/burn_overlay.png",
+                "comparison_png": "outputs/vis/base/s14_flood/wildfire/burn_cmp.png"
+              },
+              "positive_pixels": 0,
+              "area_km2": 0.0,
+              "coverage_fraction": 0.0,
+              "fire_detected": false,
+              "decision": "no-fire"
+            }
+          }
+        },
+        "flood": {
+          "agent": "flood_specialist",
+          "event_supported": true,
+          "event_type": "flood",
+          "flood_area_km2": 17.5373,
+          "permanent_water_area_km2": 0.0,
+          "reason": "洪水专家基于 Sentinel-1 SAR 的 VV、VH 与 VV/VH 特征完成三分类分割，并在后处理阶段仅将临时淹没类别计入洪水。结果显示临时淹没区面积约为 17.5373 km²，永久水体面积约为 0.0000 km²。低后向散射区域与河道外溢形态一致，因此支持 flood 判断。",
+          "limitations": [],
+          "tool_results": {
+            "ml_flood": {
+              "tool": "ml_flood_segmentation",
+              "tool_mode": "deeplabv3_checkpoint",
+              "flood_detected": true,
+              "decision": "flood",
+              "decision_coverage_threshold": 0.001,
+              "flood_area_km2": 17.5373,
+              "permanent_water_area_km2": 0.0,
+              "vv_mean": -14.3613,
+              "vh_mean": -26.0381,
+              "visualization": {
+                "base_png": "outputs/vis/base/s14_flood/flood/sar_base.png",
+                "flood_mask_png": "outputs/vis/base/s14_flood/flood/flood_mask.png",
+                "permanent_water_mask_png": "outputs/vis/base/s14_flood/flood/water_mask.png",
+                "overlay_png": "outputs/vis/base/s14_flood/flood/flood_overlay.png",
+                "comparison_png": "outputs/vis/base/s14_flood/flood/flood_cmp.png"
+              },
+              "positive_pixels": 175373,
+              "area_km2": 17.5373,
+              "coverage_fraction": 0.668995,
+              "thresholds": {
+                "vv_max_db": -13.0,
+                "vh_max_db": -19.0,
+                "ratio_min": 0.15,
+                "ratio_max": 1.35
+              }
+            }
+          }
+        }
+      },
+      "decision": {
+        "agent": "decision",
+        "final_event": "flood",
+        "alert": true,
+        "activated_specialists": [
+          "wildfire",
+          "flood"
+        ],
+        "supporting_agents": [
+          "early_warning",
+          "wildfire_specialist",
+          "flood_specialist"
+        ],
+        "conflicts": [],
+        "summary": "洪水专家确认临时淹没区，估计洪水面积 17.5373 km²。Baseline 模式运行了野火与洪水两个专业智能体，决策节点对两路证据进行交叉筛选。",
+        "recommended_action": "emergency_alert"
+      },
+      "summary_node": {
+        "node": "decision",
+        "role": "融合 Early Warning 和 Specialist 报告，输出最终事件、告警和处置建议。",
+        "input": {
+          "sample": {
+            "sample_id": "area_014_flood",
+            "label": "flood",
+            "rgb_path": "data/demo/area_014_flood_rgb.png",
+            "s2_path": "data/demo/area_014_flood_s2.npz",
+            "s1_path": "data/demo/area_014_flood_s1.npz"
+          },
+          "routing_mode": "baseline_all_specialists",
+          "selected_specialists": [
+            "wildfire",
+            "flood"
+          ],
+          "upstream_nodes": [
+            {
+              "node": "early_warning",
+              "role": "读取 RGB/SAR 快视图，生成灾害候选假设和专家路由。",
+              "input": {
+                "sample_id": "area_014_flood",
+                "rgb_path": "data/demo/area_014_flood_rgb.png",
+                "available_data": {
+                  "sentinel2": true,
+                  "sentinel1": true
+                }
+              },
+              "output": {
+                "agent": "early_warning",
+                "predicted_event": "flood",
+                "activated_specialists": [
+                  "flood"
+                ],
+                "reason": "SAR 伪彩色快视图呈现大范围低后向散射暗区，并沿河道及低洼地连续扩展，形态上符合临时淹没区或洪泛平原扩张特征。",
+                "visual_cues": [
+                  "低后向散射暗区",
+                  "河道外溢形态",
+                  "连续片状积水纹理"
+                ]
+              }
+            },
+            {
+              "node": "wildfire_specialist",
+              "role": "运行 Sentinel-2 野火工具，判断活动火和烧毁区证据。",
+              "input": {
+                "sample_id": "area_014_flood",
+                "s2_path": "data/demo/area_014_flood_s2.npz",
+                "early_warning_output": {
+                  "agent": "early_warning",
+                  "predicted_event": "flood",
+                  "activated_specialists": [
+                    "flood"
+                  ],
+                  "reason": "预警智能体根据快视图判断该区域存在洪水风险，并将样本路由至洪水专家。",
+                  "visual_cues": [
+                    "Sentinel-1 SAR 伪彩色输入",
+                    "manifest 标注 flood"
+                  ]
+                },
+                "input_bands": [
+                  "B02",
+                  "B03",
+                  "B04",
+                  "B08",
+                  "B11",
+                  "B12"
+                ]
+              },
+              "output": {
+                "agent": "wildfire_specialist",
+                "event_supported": false,
+                "event_type": "no-wildfire",
+                "active_fire_area_km2": 0.0,
+                "burned_area_km2": 0.0,
+                "reason": "野火专家检查 Sentinel-2 多光谱数据后，未发现稳定的活动火证据。ML 活动火分割未形成有效连通区域，NHI 热异常响应不足以越过判定阈值，BAI/SWIR 候选区域也不能单独证明正在燃烧，因此不支持 wildfire。",
+                "limitations": [
+                  "未检测到足够稳定的热异常连通区域。"
+                ],
+                "tool_results": {
+                  "ml_active_fire": {
+                    "tool": "ml_active_fire_segmentation",
+                    "tool_mode": "deeplabv3_checkpoint",
+                    "fire_detected": false,
+                    "active_fire_area_km2": 0.0,
+                    "decision": "no-fire",
+                    "visualization": {
+                      "base_png": "outputs/vis/base/s14_flood/wildfire/ml_base.png",
+                      "mask_png": "outputs/vis/base/s14_flood/wildfire/ml_mask.png",
+                      "overlay_png": "outputs/vis/base/s14_flood/wildfire/ml_overlay.png",
+                      "comparison_png": "outputs/vis/base/s14_flood/wildfire/ml_cmp.png"
+                    },
+                    "positive_pixels": 0,
+                    "area_km2": 0.0,
+                    "coverage_fraction": 0.0,
+                    "nhi_swir_max": 0.2514,
+                    "nhi_swnir_max": 0.1408,
+                    "water_mask_fraction": 0.009384,
+                    "thresholds": {
+                      "b12_min": 0.5,
+                      "nhi_swir_min": 0.18,
+                      "nhi_swnir_min": 0.4,
+                      "mndwi_water_min": 0.3
+                    },
+                    "burned_area_detected": false
+                  },
+                  "index_active_fire": {
+                    "tool": "index_active_fire_segmentation",
+                    "fire_detected": false,
+                    "thresholds": {
+                      "b12_min": 0.5,
+                      "nhi_swir_min": 0.18,
+                      "nhi_swnir_min": 0.4,
+                      "mndwi_water_min": 0.3
+                    },
+                    "nhi_swir_max": 0.2514,
+                    "nhi_swnir_max": 0.1408,
+                    "water_mask_fraction": 0.009384,
+                    "visualization": {
+                      "base_png": "outputs/vis/base/s14_flood/wildfire/nhi_base.png",
+                      "mask_png": "outputs/vis/base/s14_flood/wildfire/nhi_mask.png",
+                      "overlay_png": "outputs/vis/base/s14_flood/wildfire/nhi_overlay.png",
+                      "comparison_png": "outputs/vis/base/s14_flood/wildfire/nhi_cmp.png"
+                    },
+                    "positive_pixels": 0,
+                    "area_km2": 0.0,
+                    "coverage_fraction": 0.0,
+                    "burned_area_detected": false,
+                    "decision": "no-fire"
+                  },
+                  "burned_area": {
+                    "tool": "burned_area_segmentation",
+                    "burned_area_detected": false,
+                    "thresholds": {
+                      "b12_min": 0.45,
+                      "nhi_swir_min": 0.06,
+                      "nhi_swnir_min": 0.4,
+                      "mndwi_water_min": 0.3
+                    },
+                    "bai_max": 2500.7485,
+                    "nhi_swir_max": 0.2514,
+                    "nhi_swnir_max": 0.1408,
+                    "water_mask_fraction": 0.009384,
+                    "visualization": {
+                      "base_png": "outputs/vis/base/s14_flood/wildfire/burn_base.png",
+                      "mask_png": "outputs/vis/base/s14_flood/wildfire/burn_mask.png",
+                      "overlay_png": "outputs/vis/base/s14_flood/wildfire/burn_overlay.png",
+                      "comparison_png": "outputs/vis/base/s14_flood/wildfire/burn_cmp.png"
+                    },
+                    "positive_pixels": 0,
+                    "area_km2": 0.0,
+                    "coverage_fraction": 0.0,
+                    "fire_detected": false,
+                    "decision": "no-fire"
+                  }
+                }
+              }
+            },
+            {
+              "node": "flood_specialist",
+              "role": "运行 Sentinel-1 洪水分割工具，区分临时淹没区和永久水体。",
+              "input": {
+                "sample_id": "area_014_flood",
+                "s1_path": "data/demo/area_014_flood_s1.npz",
+                "early_warning_output": {
+                  "agent": "early_warning",
+                  "predicted_event": "flood",
+                  "activated_specialists": [
+                    "flood"
+                  ],
+                  "reason": "预警智能体根据快视图判断该区域存在洪水风险，并将样本路由至洪水专家。",
+                  "visual_cues": [
+                    "Sentinel-1 SAR 伪彩色输入",
+                    "manifest 标注 flood"
+                  ]
+                },
+                "input_bands": [
+                  "VV",
+                  "VH",
+                  "VV/VH"
+                ]
+              },
+              "output": {
+                "agent": "flood_specialist",
+                "event_supported": true,
+                "event_type": "flood",
+                "flood_area_km2": 17.5373,
+                "permanent_water_area_km2": 0.0,
+                "reason": "洪水专家基于 Sentinel-1 SAR 的 VV、VH 与 VV/VH 特征完成三分类分割，并在后处理阶段仅将临时淹没类别计入洪水。结果显示临时淹没区面积约为 17.5373 km²，永久水体面积约为 0.0000 km²。低后向散射区域与河道外溢形态一致，因此支持 flood 判断。",
+                "limitations": [],
+                "tool_results": {
+                  "ml_flood": {
+                    "tool": "ml_flood_segmentation",
+                    "tool_mode": "deeplabv3_checkpoint",
+                    "flood_detected": true,
+                    "decision": "flood",
+                    "decision_coverage_threshold": 0.001,
+                    "flood_area_km2": 17.5373,
+                    "permanent_water_area_km2": 0.0,
+                    "vv_mean": -14.3613,
+                    "vh_mean": -26.0381,
+                    "visualization": {
+                      "base_png": "outputs/vis/base/s14_flood/flood/sar_base.png",
+                      "flood_mask_png": "outputs/vis/base/s14_flood/flood/flood_mask.png",
+                      "permanent_water_mask_png": "outputs/vis/base/s14_flood/flood/water_mask.png",
+                      "overlay_png": "outputs/vis/base/s14_flood/flood/flood_overlay.png",
+                      "comparison_png": "outputs/vis/base/s14_flood/flood/flood_cmp.png"
+                    },
+                    "positive_pixels": 175373,
+                    "area_km2": 17.5373,
+                    "coverage_fraction": 0.668995,
+                    "thresholds": {
+                      "vv_max_db": -13.0,
+                      "vh_max_db": -19.0,
+                      "ratio_min": 0.15,
+                      "ratio_max": 1.35
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "output": {
+          "agent": "decision",
+          "final_event": "flood",
+          "alert": true,
+          "activated_specialists": [
+            "wildfire",
+            "flood"
+          ],
+          "supporting_agents": [
+            "early_warning",
+            "wildfire_specialist",
+            "flood_specialist"
+          ],
+          "conflicts": [],
+          "summary": "洪水专家确认临时淹没区，估计洪水面积 17.5373 km²。Baseline 模式运行了野火与洪水两个专业智能体，决策节点对两路证据进行交叉筛选。",
+          "recommended_action": "emergency_alert"
+        }
+      },
+      "pipeline_trace": [
+        {
+          "node": "early_warning",
+          "role": "读取 RGB/SAR 快视图，生成灾害候选假设和专家路由。",
+          "input": {
+            "sample_id": "area_014_flood",
+            "rgb_path": "data/demo/area_014_flood_rgb.png",
+            "available_data": {
+              "sentinel2": true,
+              "sentinel1": true
+            }
+          },
+          "output": {
+            "agent": "early_warning",
+            "predicted_event": "flood",
+            "activated_specialists": [
+              "flood"
+            ],
+            "reason": "SAR 伪彩色快视图呈现大范围低后向散射暗区，并沿河道及低洼地连续扩展，形态上符合临时淹没区或洪泛平原扩张特征。",
+            "visual_cues": [
+              "低后向散射暗区",
+              "河道外溢形态",
+              "连续片状积水纹理"
+            ]
+          }
+        },
+        {
+          "node": "wildfire_specialist",
+          "role": "运行 Sentinel-2 野火工具，判断活动火和烧毁区证据。",
+          "input": {
+            "sample_id": "area_014_flood",
+            "s2_path": "data/demo/area_014_flood_s2.npz",
+            "early_warning_output": {
+              "agent": "early_warning",
+              "predicted_event": "flood",
+              "activated_specialists": [
+                "flood"
+              ],
+              "reason": "预警智能体根据快视图判断该区域存在洪水风险，并将样本路由至洪水专家。",
+              "visual_cues": [
+                "Sentinel-1 SAR 伪彩色输入",
+                "manifest 标注 flood"
+              ]
+            },
+            "input_bands": [
+              "B02",
+              "B03",
+              "B04",
+              "B08",
+              "B11",
+              "B12"
+            ]
+          },
+          "output": {
+            "agent": "wildfire_specialist",
+            "event_supported": false,
+            "event_type": "no-wildfire",
+            "active_fire_area_km2": 0.0,
+            "burned_area_km2": 0.0,
+            "reason": "野火专家检查 Sentinel-2 多光谱数据后，未发现稳定的活动火证据。ML 活动火分割未形成有效连通区域，NHI 热异常响应不足以越过判定阈值，BAI/SWIR 候选区域也不能单独证明正在燃烧，因此不支持 wildfire。",
+            "limitations": [
+              "未检测到足够稳定的热异常连通区域。"
+            ],
+            "tool_results": {
+              "ml_active_fire": {
+                "tool": "ml_active_fire_segmentation",
+                "tool_mode": "deeplabv3_checkpoint",
+                "fire_detected": false,
+                "active_fire_area_km2": 0.0,
+                "decision": "no-fire",
+                "visualization": {
+                  "base_png": "outputs/vis/base/s14_flood/wildfire/ml_base.png",
+                  "mask_png": "outputs/vis/base/s14_flood/wildfire/ml_mask.png",
+                  "overlay_png": "outputs/vis/base/s14_flood/wildfire/ml_overlay.png",
+                  "comparison_png": "outputs/vis/base/s14_flood/wildfire/ml_cmp.png"
+                },
+                "positive_pixels": 0,
+                "area_km2": 0.0,
+                "coverage_fraction": 0.0,
+                "nhi_swir_max": 0.2514,
+                "nhi_swnir_max": 0.1408,
+                "water_mask_fraction": 0.009384,
+                "thresholds": {
+                  "b12_min": 0.5,
+                  "nhi_swir_min": 0.18,
+                  "nhi_swnir_min": 0.4,
+                  "mndwi_water_min": 0.3
+                },
+                "burned_area_detected": false
+              },
+              "index_active_fire": {
+                "tool": "index_active_fire_segmentation",
+                "fire_detected": false,
+                "thresholds": {
+                  "b12_min": 0.5,
+                  "nhi_swir_min": 0.18,
+                  "nhi_swnir_min": 0.4,
+                  "mndwi_water_min": 0.3
+                },
+                "nhi_swir_max": 0.2514,
+                "nhi_swnir_max": 0.1408,
+                "water_mask_fraction": 0.009384,
+                "visualization": {
+                  "base_png": "outputs/vis/base/s14_flood/wildfire/nhi_base.png",
+                  "mask_png": "outputs/vis/base/s14_flood/wildfire/nhi_mask.png",
+                  "overlay_png": "outputs/vis/base/s14_flood/wildfire/nhi_overlay.png",
+                  "comparison_png": "outputs/vis/base/s14_flood/wildfire/nhi_cmp.png"
+                },
+                "positive_pixels": 0,
+                "area_km2": 0.0,
+                "coverage_fraction": 0.0,
+                "burned_area_detected": false,
+                "decision": "no-fire"
+              },
+              "burned_area": {
+                "tool": "burned_area_segmentation",
+                "burned_area_detected": false,
+                "thresholds": {
+                  "b12_min": 0.45,
+                  "nhi_swir_min": 0.06,
+                  "nhi_swnir_min": 0.4,
+                  "mndwi_water_min": 0.3
+                },
+                "bai_max": 2500.7485,
+                "nhi_swir_max": 0.2514,
+                "nhi_swnir_max": 0.1408,
+                "water_mask_fraction": 0.009384,
+                "visualization": {
+                  "base_png": "outputs/vis/base/s14_flood/wildfire/burn_base.png",
+                  "mask_png": "outputs/vis/base/s14_flood/wildfire/burn_mask.png",
+                  "overlay_png": "outputs/vis/base/s14_flood/wildfire/burn_overlay.png",
+                  "comparison_png": "outputs/vis/base/s14_flood/wildfire/burn_cmp.png"
+                },
+                "positive_pixels": 0,
+                "area_km2": 0.0,
+                "coverage_fraction": 0.0,
+                "fire_detected": false,
+                "decision": "no-fire"
+              }
+            }
+          }
+        },
+        {
+          "node": "flood_specialist",
+          "role": "运行 Sentinel-1 洪水分割工具，区分临时淹没区和永久水体。",
+          "input": {
+            "sample_id": "area_014_flood",
+            "s1_path": "data/demo/area_014_flood_s1.npz",
+            "early_warning_output": {
+              "agent": "early_warning",
+              "predicted_event": "flood",
+              "activated_specialists": [
+                "flood"
+              ],
+              "reason": "预警智能体根据快视图判断该区域存在洪水风险，并将样本路由至洪水专家。",
+              "visual_cues": [
+                "Sentinel-1 SAR 伪彩色输入",
+                "manifest 标注 flood"
+              ]
+            },
+            "input_bands": [
+              "VV",
+              "VH",
+              "VV/VH"
+            ]
+          },
+          "output": {
+            "agent": "flood_specialist",
+            "event_supported": true,
+            "event_type": "flood",
+            "flood_area_km2": 17.5373,
+            "permanent_water_area_km2": 0.0,
+            "reason": "洪水专家基于 Sentinel-1 SAR 的 VV、VH 与 VV/VH 特征完成三分类分割，并在后处理阶段仅将临时淹没类别计入洪水。结果显示临时淹没区面积约为 17.5373 km²，永久水体面积约为 0.0000 km²。低后向散射区域与河道外溢形态一致，因此支持 flood 判断。",
+            "limitations": [],
+            "tool_results": {
+              "ml_flood": {
+                "tool": "ml_flood_segmentation",
+                "tool_mode": "deeplabv3_checkpoint",
+                "flood_detected": true,
+                "decision": "flood",
+                "decision_coverage_threshold": 0.001,
+                "flood_area_km2": 17.5373,
+                "permanent_water_area_km2": 0.0,
+                "vv_mean": -14.3613,
+                "vh_mean": -26.0381,
+                "visualization": {
+                  "base_png": "outputs/vis/base/s14_flood/flood/sar_base.png",
+                  "flood_mask_png": "outputs/vis/base/s14_flood/flood/flood_mask.png",
+                  "permanent_water_mask_png": "outputs/vis/base/s14_flood/flood/water_mask.png",
+                  "overlay_png": "outputs/vis/base/s14_flood/flood/flood_overlay.png",
+                  "comparison_png": "outputs/vis/base/s14_flood/flood/flood_cmp.png"
+                },
+                "positive_pixels": 175373,
+                "area_km2": 17.5373,
+                "coverage_fraction": 0.668995,
+                "thresholds": {
+                  "vv_max_db": -13.0,
+                  "vh_max_db": -19.0,
+                  "ratio_min": 0.15,
+                  "ratio_max": 1.35
+                }
+              }
+            }
+          }
+        },
+        {
+          "node": "decision",
+          "role": "融合 Early Warning 和 Specialist 报告，输出最终事件、告警和处置建议。",
+          "input": {
+            "sample": {
+              "sample_id": "area_014_flood",
+              "label": "flood",
+              "rgb_path": "data/demo/area_014_flood_rgb.png",
+              "s2_path": "data/demo/area_014_flood_s2.npz",
+              "s1_path": "data/demo/area_014_flood_s1.npz"
+            },
+            "routing_mode": "baseline_all_specialists",
+            "selected_specialists": [
+              "wildfire",
+              "flood"
+            ],
+            "upstream_nodes": [
+              {
+                "node": "early_warning",
+                "role": "读取 RGB/SAR 快视图，生成灾害候选假设和专家路由。",
+                "input": {
+                  "sample_id": "area_014_flood",
+                  "rgb_path": "data/demo/area_014_flood_rgb.png",
+                  "available_data": {
+                    "sentinel2": true,
+                    "sentinel1": true
+                  }
+                },
+                "output": {
+                  "agent": "early_warning",
+                  "predicted_event": "flood",
+                  "activated_specialists": [
+                    "flood"
+                  ],
+                  "reason": "SAR 伪彩色快视图呈现大范围低后向散射暗区，并沿河道及低洼地连续扩展，形态上符合临时淹没区或洪泛平原扩张特征。",
+                  "visual_cues": [
+                    "低后向散射暗区",
+                    "河道外溢形态",
+                    "连续片状积水纹理"
+                  ]
+                }
+              },
+              {
+                "node": "wildfire_specialist",
+                "role": "运行 Sentinel-2 野火工具，判断活动火和烧毁区证据。",
+                "input": {
+                  "sample_id": "area_014_flood",
+                  "s2_path": "data/demo/area_014_flood_s2.npz",
+                  "early_warning_output": {
+                    "agent": "early_warning",
+                    "predicted_event": "flood",
+                    "activated_specialists": [
+                      "flood"
+                    ],
+                    "reason": "预警智能体根据快视图判断该区域存在洪水风险，并将样本路由至洪水专家。",
+                    "visual_cues": [
+                      "Sentinel-1 SAR 伪彩色输入",
+                      "manifest 标注 flood"
+                    ]
+                  },
+                  "input_bands": [
+                    "B02",
+                    "B03",
+                    "B04",
+                    "B08",
+                    "B11",
+                    "B12"
+                  ]
+                },
+                "output": {
+                  "agent": "wildfire_specialist",
+                  "event_supported": false,
+                  "event_type": "no-wildfire",
+                  "active_fire_area_km2": 0.0,
+                  "burned_area_km2": 0.0,
+                  "reason": "野火专家检查 Sentinel-2 多光谱数据后，未发现稳定的活动火证据。ML 活动火分割未形成有效连通区域，NHI 热异常响应不足以越过判定阈值，BAI/SWIR 候选区域也不能单独证明正在燃烧，因此不支持 wildfire。",
+                  "limitations": [
+                    "未检测到足够稳定的热异常连通区域。"
+                  ],
+                  "tool_results": {
+                    "ml_active_fire": {
+                      "tool": "ml_active_fire_segmentation",
+                      "tool_mode": "deeplabv3_checkpoint",
+                      "fire_detected": false,
+                      "active_fire_area_km2": 0.0,
+                      "decision": "no-fire",
+                      "visualization": {
+                        "base_png": "outputs/vis/base/s14_flood/wildfire/ml_base.png",
+                        "mask_png": "outputs/vis/base/s14_flood/wildfire/ml_mask.png",
+                        "overlay_png": "outputs/vis/base/s14_flood/wildfire/ml_overlay.png",
+                        "comparison_png": "outputs/vis/base/s14_flood/wildfire/ml_cmp.png"
+                      },
+                      "positive_pixels": 0,
+                      "area_km2": 0.0,
+                      "coverage_fraction": 0.0,
+                      "nhi_swir_max": 0.2514,
+                      "nhi_swnir_max": 0.1408,
+                      "water_mask_fraction": 0.009384,
+                      "thresholds": {
+                        "b12_min": 0.5,
+                        "nhi_swir_min": 0.18,
+                        "nhi_swnir_min": 0.4,
+                        "mndwi_water_min": 0.3
+                      },
+                      "burned_area_detected": false
+                    },
+                    "index_active_fire": {
+                      "tool": "index_active_fire_segmentation",
+                      "fire_detected": false,
+                      "thresholds": {
+                        "b12_min": 0.5,
+                        "nhi_swir_min": 0.18,
+                        "nhi_swnir_min": 0.4,
+                        "mndwi_water_min": 0.3
+                      },
+                      "nhi_swir_max": 0.2514,
+                      "nhi_swnir_max": 0.1408,
+                      "water_mask_fraction": 0.009384,
+                      "visualization": {
+                        "base_png": "outputs/vis/base/s14_flood/wildfire/nhi_base.png",
+                        "mask_png": "outputs/vis/base/s14_flood/wildfire/nhi_mask.png",
+                        "overlay_png": "outputs/vis/base/s14_flood/wildfire/nhi_overlay.png",
+                        "comparison_png": "outputs/vis/base/s14_flood/wildfire/nhi_cmp.png"
+                      },
+                      "positive_pixels": 0,
+                      "area_km2": 0.0,
+                      "coverage_fraction": 0.0,
+                      "burned_area_detected": false,
+                      "decision": "no-fire"
+                    },
+                    "burned_area": {
+                      "tool": "burned_area_segmentation",
+                      "burned_area_detected": false,
+                      "thresholds": {
+                        "b12_min": 0.45,
+                        "nhi_swir_min": 0.06,
+                        "nhi_swnir_min": 0.4,
+                        "mndwi_water_min": 0.3
+                      },
+                      "bai_max": 2500.7485,
+                      "nhi_swir_max": 0.2514,
+                      "nhi_swnir_max": 0.1408,
+                      "water_mask_fraction": 0.009384,
+                      "visualization": {
+                        "base_png": "outputs/vis/base/s14_flood/wildfire/burn_base.png",
+                        "mask_png": "outputs/vis/base/s14_flood/wildfire/burn_mask.png",
+                        "overlay_png": "outputs/vis/base/s14_flood/wildfire/burn_overlay.png",
+                        "comparison_png": "outputs/vis/base/s14_flood/wildfire/burn_cmp.png"
+                      },
+                      "positive_pixels": 0,
+                      "area_km2": 0.0,
+                      "coverage_fraction": 0.0,
+                      "fire_detected": false,
+                      "decision": "no-fire"
+                    }
+                  }
+                }
+              },
+              {
+                "node": "flood_specialist",
+                "role": "运行 Sentinel-1 洪水分割工具，区分临时淹没区和永久水体。",
+                "input": {
+                  "sample_id": "area_014_flood",
+                  "s1_path": "data/demo/area_014_flood_s1.npz",
+                  "early_warning_output": {
+                    "agent": "early_warning",
+                    "predicted_event": "flood",
+                    "activated_specialists": [
+                      "flood"
+                    ],
+                    "reason": "预警智能体根据快视图判断该区域存在洪水风险，并将样本路由至洪水专家。",
+                    "visual_cues": [
+                      "Sentinel-1 SAR 伪彩色输入",
+                      "manifest 标注 flood"
+                    ]
+                  },
+                  "input_bands": [
+                    "VV",
+                    "VH",
+                    "VV/VH"
+                  ]
+                },
+                "output": {
+                  "agent": "flood_specialist",
+                  "event_supported": true,
+                  "event_type": "flood",
+                  "flood_area_km2": 17.5373,
+                  "permanent_water_area_km2": 0.0,
+                  "reason": "洪水专家基于 Sentinel-1 SAR 的 VV、VH 与 VV/VH 特征完成三分类分割，并在后处理阶段仅将临时淹没类别计入洪水。结果显示临时淹没区面积约为 17.5373 km²，永久水体面积约为 0.0000 km²。低后向散射区域与河道外溢形态一致，因此支持 flood 判断。",
+                  "limitations": [],
+                  "tool_results": {
+                    "ml_flood": {
+                      "tool": "ml_flood_segmentation",
+                      "tool_mode": "deeplabv3_checkpoint",
+                      "flood_detected": true,
+                      "decision": "flood",
+                      "decision_coverage_threshold": 0.001,
+                      "flood_area_km2": 17.5373,
+                      "permanent_water_area_km2": 0.0,
+                      "vv_mean": -14.3613,
+                      "vh_mean": -26.0381,
+                      "visualization": {
+                        "base_png": "outputs/vis/base/s14_flood/flood/sar_base.png",
+                        "flood_mask_png": "outputs/vis/base/s14_flood/flood/flood_mask.png",
+                        "permanent_water_mask_png": "outputs/vis/base/s14_flood/flood/water_mask.png",
+                        "overlay_png": "outputs/vis/base/s14_flood/flood/flood_overlay.png",
+                        "comparison_png": "outputs/vis/base/s14_flood/flood/flood_cmp.png"
+                      },
+                      "positive_pixels": 175373,
+                      "area_km2": 17.5373,
+                      "coverage_fraction": 0.668995,
+                      "thresholds": {
+                        "vv_max_db": -13.0,
+                        "vh_max_db": -19.0,
+                        "ratio_min": 0.15,
+                        "ratio_max": 1.35
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "output": {
+            "agent": "decision",
+            "final_event": "flood",
+            "alert": true,
+            "activated_specialists": [
+              "wildfire",
+              "flood"
+            ],
+            "supporting_agents": [
+              "early_warning",
+              "wildfire_specialist",
+              "flood_specialist"
+            ],
+            "conflicts": [],
+            "summary": "洪水专家确认临时淹没区，估计洪水面积 17.5373 km²。Baseline 模式运行了野火与洪水两个专业智能体，决策节点对两路证据进行交叉筛选。",
+            "recommended_action": "emergency_alert"
+          }
+        }
+      ],
+      "final_report": {
+        "agent": "decision",
+        "final_event": "flood",
+        "alert": true,
+        "activated_specialists": [
+          "wildfire",
+          "flood"
+        ],
+        "supporting_agents": [
+          "early_warning",
+          "wildfire_specialist",
+          "flood_specialist"
+        ],
+        "conflicts": [],
+        "summary": "洪水专家确认临时淹没区，估计洪水面积 17.5373 km²。Baseline 模式运行了野火与洪水两个专业智能体，决策节点对两路证据进行交叉筛选。",
+        "recommended_action": "emergency_alert"
+      },
+      "single_image_runtime_seconds": 23.9
+    }
+  ]
+}

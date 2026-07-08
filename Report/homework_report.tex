@@ -1,0 +1,858 @@
+\documentclass[a4paper,10pt]{article}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{caption}
+
+\geometry{left=2.05cm,right=2.05cm,top=1.95cm,bottom=1.95cm}
+\linespread{1.02}
+\raggedbottom
+\setlength{\parskip}{0.15em}
+\setlength{\floatsep}{0.45em}
+\setlength{\textfloatsep}{0.55em}
+\setlength{\intextsep}{0.45em}
+\captionsetup{font=small,skip=3pt}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black
+}
+\setlist[itemize]{leftmargin=2em,itemsep=0.15em,topsep=0.2em}
+\setlist[enumerate]{leftmargin=2em,itemsep=0.15em,topsep=0.2em}
+\renewcommand{\arraystretch}{1.05}
+\lstdefinestyle{compactcode}{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  frame=single,
+  framerule=0.25pt,
+  rulecolor=\color{black!35},
+  backgroundcolor=\color{black!3},
+  xleftmargin=0.4em,
+  xrightmargin=0.4em,
+  aboveskip=0.45em,
+  belowskip=0.45em
+}
+\lstset{style=compactcode}
+
+\newcommand{\imgone}{\detokenize{images/图片1 星地传输链路受限.png}}
+\newcommand{\imgtwo}{\detokenize{images/图片2 分层架构图.png}}
+\newcommand{\imgthree}{\detokenize{images/图片3 wildfire可拓展性.png}}
+\newcommand{\imgfour}{\detokenize{images/图片4 4卫星菱形拓扑结构.png}}
+\newcommand{\imgfive}{\detokenize{images/图片5 预警智能体处理rgb图像.png}}
+\newcommand{\imgsix}{\detokenize{images/图片6 swir2 swir1 nir三通道图片事例.png}}
+\newcommand{\imgseven}{\detokenize{images/图片7 图片6经过ml分割后.png}}
+\newcommand{\imgeight}{\detokenize{images/图片8 图片6经过nhi active分割后.png}}
+\newcommand{\imgnine}{\detokenize{images/图片9 bai分割后.png}}
+\newcommand{\imgten}{\detokenize{images/图片10 vv vh vvvh三通道图.png}}
+\newcommand{\imgeleven}{\detokenize{images/图片11 洪涝分割后.png}}
+\newcommand{\imgtwelve}{\detokenize{images/图片12 永久水域分割图.png}}
+\newcommand{\imgthirteen}{\detokenize{images/图片13 实验构造的sentinel-1 sentinel-2 同一区域数据集事例（左边rgb 中间多光谱 右边sentinel2 sar）.png}}
+\newcommand{\casewildfirergb}{\detokenize{images/case_area_001_wildfire_rgb.png}}
+\newcommand{\casewildfireswir}{\detokenize{images/case_area_001_wildfire_swir.png}}
+
+\title{\bfseries A Hierarchical Multi-Agent Architecture for On-Orbit Satellite Disaster Early Warning}
+\author{Name: Huang Junlong \quad Student ID: 25214348\\Name: Lin Xinhan \quad Student ID: 25214500}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Conventional Earth observation disaster response pipelines rely heavily on ground stations. Satellite imagery is usually downlinked before being interpreted by ground-based computing platforms or human analysts, which introduces substantial latency and bandwidth pressure in rapidly evolving events such as floods and wildfires. This report presents a hierarchical event-driven multi-agent architecture for on-orbit disaster early warning. The proposed system decomposes the response workflow into three stages: early warning, specialist analysis, and decision-level evidence fusion. The early warning agent uses a vision-language model to generate a structured disaster hypothesis from an RGB preview image. Specialist agents are activated only when necessary and invoke remote-sensing segmentation models and spectral-index tools to verify wildfire or flood evidence quantitatively. The decision agent integrates upstream hypotheses and tool evidence, then produces a final event type, alert status, and semantic report. To evaluate the system, we construct 20 paired Sentinel-2 MSI and Sentinel-1 SAR samples over aligned regions. The proposed architecture achieves an average speed-up of $2.78$ and a peak-memory reduction of $53.2\%$ in no-event scenes. In event scenes, it obtains an average speed-up of $1.26$ and a memory reduction of $11.6\%$. These results indicate that hierarchical agents and event-driven routing can improve disaster-response efficiency under resource-constrained on-orbit settings while preserving interpretable decision outputs. The source code is available at \href{https://github.com/TnjMyWife/edge\_computing.git}{TnjMyWife/edge\_computing.git}.
+\end{abstract}
+
+\section{Introduction}
+
+\subsection{Motivation}
+
+Modern Earth observation satellites continuously collect optical, radar, thermal infrared, and hyperspectral data. However, disaster monitoring workflows still depend strongly on ground processing. A satellite often needs to downlink raw or lightly processed imagery before ground systems perform preprocessing, model inference, manual verification, and product dissemination. This chain may be acceptable for routine mapping, but it is insufficient for fast-changing hazards such as floods and wildfires, where the response window can be short. Figure~\ref{fig:link} illustrates the tension between increasing data volume and limited satellite-to-ground communication capacity.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.62\linewidth]{\imgone}
+  \caption{Bandwidth and latency limitations in the satellite-ground transmission chain. Full downlink and centralized ground interpretation are difficult to reconcile with real-time disaster warning.}
+  \label{fig:link}
+\end{figure}
+
+This project studies how resource-limited on-orbit platforms can use complementary optical and radar observations to detect disasters rapidly and reliably. Ideally, multiple satellites would jointly observe the same area of interest using optical, synthetic aperture radar (SAR), thermal infrared, and hyperspectral sensors, thereby improving robustness. In engineering practice, however, integrating heterogeneous payloads on a single satellite is constrained by power, thermal design, mass, and cost. Running full multimodal deep analysis on every frame is also computationally unrealistic. Therefore, an operational system must balance comprehensive analysis against limited onboard resources.
+
+\subsection{Related Work and Challenges}
+
+Existing work is relevant in three directions. First, distributed autonomous satellites and Earth observation constellations have demonstrated cooperative observation, but many systems still perform complex fusion and interpretation on the ground, limiting timeliness. Second, remote-sensing disaster detection models such as DeepLabV3~\cite{deeplabv3}, ResNet~\cite{resnet}, U-Net, MNDWI~\cite{mndwi}, and BAI~\cite{bai} are effective for specific mapping tasks. Nevertheless, these methods are usually designed as isolated tools and do not directly address system-level scheduling under onboard resource constraints. Third, agentic AI has shown promise for tool use and semantic explanation in remote sensing, yet most such systems target cloud environments rather than satellite edge platforms.
+
+The objective of this report is therefore not to maximize the accuracy of a single segmentation model in isolation. Instead, it is to design a distributed multi-agent architecture that can operate efficiently under satellite resource constraints. The system must answer three practical questions: which scenes require further analysis, which specialist tools should be activated, and how conflicting evidence should be resolved into a trustworthy final report.
+
+\subsection{Contributions}
+
+The main contributions are summarized as follows:
+\begin{itemize}
+  \item We design a hierarchical multi-agent architecture for on-orbit disaster warning, separating early warning, specialist analysis, and decision fusion.
+  \item We introduce an event-driven execution mechanism that activates specialist agents only when a candidate disaster is detected, reducing redundant computation in normal scenes.
+  \item We implement two specialist agents. The wildfire specialist combines DeepLabV3 segmentation, normalized hotspot indices, MNDWI water masking, and BAI burned-area analysis. The flood specialist uses Sentinel-1 VV, VH, and VV/VH features for three-class SAR flood segmentation.
+  \item We establish structured JSON communication and traceable evidence records, making the information flow, tool outputs, and final decisions easy to inspect.
+\end{itemize}
+
+\section{System Architecture}
+
+\subsection{Hierarchical Design}
+
+The proposed architecture contains three layers of agents, as shown in Figure~\ref{fig:layer}. The first layer is the early warning agent, which continuously processes RGB preview images and rapidly predicts whether the scene may contain wildfire, flood, or no disaster. The second layer contains specialist agents, including wildfire and flood specialists. These agents are not always active; they are invoked only when the early warning agent produces a relevant trigger. The third layer is the decision agent, which fuses the initial hypothesis, specialist reports, and tool evidence to generate the final warning.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.70\linewidth]{\imgtwo}
+  \caption{Hierarchical multi-agent architecture. The early warning layer generates a fast hypothesis, the specialist layer verifies domain-specific evidence, and the decision layer fuses evidence into a final alert.}
+  \label{fig:layer}
+\end{figure}
+
+Let a scene contain an RGB preview $I_{\mathrm{rgb}}$, a Sentinel-2 multispectral image $X_{\mathrm{S2}}$, and a Sentinel-1 SAR image $X_{\mathrm{S1}}$. The early warning agent first produces an event hypothesis:
+\begin{equation}
+  h = E(I_{\mathrm{rgb}}), \quad
+  h \in \{\mathrm{wildfire},\mathrm{flood},\mathrm{no\text{-}disaster}\}.
+\end{equation}
+The hypothesis determines the activated specialist set:
+\begin{equation}
+  \mathcal{S}(h)=
+  \begin{cases}
+    \{\mathrm{Wildfire}\}, & h=\mathrm{wildfire},\\
+    \{\mathrm{Flood}\}, & h=\mathrm{flood},\\
+    \varnothing, & h=\mathrm{no\text{-}disaster}.
+  \end{cases}
+\end{equation}
+Finally, the decision agent integrates the early hypothesis and the specialist reports:
+\begin{equation}
+  y = D\left(h,\{r_s\}_{s\in\mathcal{S}(h)}\right),
+\end{equation}
+where $y$ denotes the final event type, alert status, conflict description, and recommended action.
+
+\subsection{Agent Responsibilities and Data Contracts}
+
+The system is designed as a satellite processing chain with explicit data contracts. Each node receives only the data required for its role and emits structured fields that downstream nodes can parse directly. The early warning node receives only the RGB preview and focuses on candidate events and routing. The wildfire specialist receives Sentinel-2 MSI data and produces active-fire area, burned-area evidence, and multi-tool explanations. The flood specialist receives Sentinel-1 SAR data and produces temporary-inundation area, permanent-water area, and SAR segmentation evidence. The decision node receives all upstream inputs and outputs and writes a consolidated trace for report generation and auditing.
+
+\begin{table}[!htbp]
+  \centering
+  \scriptsize
+  \caption{Agent responsibilities and structured output fields.}
+  \label{tab:agent-contract}
+  \begin{tabular}{p{2.3cm}p{3.0cm}p{4.5cm}p{4.2cm}}
+    \toprule
+    Node & Input & Core responsibility & Key output fields \\
+    \midrule
+    Early Warning & RGB preview & Identify candidate hazards and generate routing suggestions & \texttt{predicted\_event}, \texttt{activated\_specialists}, \texttt{reason}, \texttt{visual\_cues} \\
+    Wildfire Specialist & Sentinel-2 MSI & Run active-fire segmentation, NHI, and BAI tools & \texttt{event\_supported}, \texttt{active\_fire\_area\_km2}, \texttt{burned\_area\_km2} \\
+    Flood Specialist & Sentinel-1 SAR & Run three-class flood segmentation and separate permanent water from temporary inundation & \texttt{flood\_area\_km2}, \texttt{permanent\_water\_area\_km2}, \texttt{event\_supported} \\
+    Decision & All upstream JSON records & Fuse evidence, handle conflicts, and generate the final alert & \texttt{final\_event}, \texttt{alert}, \texttt{conflicts}, \texttt{recommended\_action} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+This contract-based design has two advantages. First, nodes do not need to exchange full images or intermediate tensors; they only exchange interpretable JSON records, reducing communication burden. Second, downstream nodes do not need to infer the meaning of upstream outputs because every field is explicitly defined in both the prompts and the code-level validation logic. The final result file can therefore be used directly for case analysis because \texttt{pipeline\_trace} preserves each node's input, role, and output.
+
+\subsection{Event-Driven Scheduling and Cost Model}
+
+From a computational perspective, the key difference between the baseline and the proposed pipeline is whether specialist branches are always expanded. The baseline executes
+\begin{equation}
+  C_{\mathrm{base}}=C_E+C_W+C_F+C_D,
+\end{equation}
+where $C_E$, $C_W$, $C_F$, and $C_D$ denote the costs of early warning, wildfire specialist, flood specialist, and decision fusion, respectively. The proposed pipeline executes
+\begin{equation}
+  C_{\mathrm{pipe}}=C_E+\mathbb{I}_{W}(h)C_W+\mathbb{I}_{F}(h)C_F+C_D,
+\end{equation}
+where $\mathbb{I}_{W}(h)$ and $\mathbb{I}_{F}(h)$ are activation indicators determined by the early warning output. In no-event scenes, both indicators are zero, so the system retains only lightweight warning and decision costs. In wildfire or flood scenes, only the corresponding specialist is activated. This model explains why no-event samples obtain larger speed-ups than event samples: the former skip two specialists, whereas the latter usually skip only one irrelevant specialist.
+
+\subsection{Design Principles}
+
+\textbf{Functional specialization.} The agents have different cognitive roles. The early warning agent is a front-end perception unit that generates a structured hypothesis from visual input. Specialist agents combine LLM-based interpretation with remote-sensing tools such as segmentation, spectral-index computation, and area estimation. The decision agent acts as a reasoning hub that integrates evidence and resolves conflicts. This specialization avoids forcing one model to perform every task.
+
+\textbf{Event-driven processing.} The execution path is unidirectional: threat detection, specialist verification, and decision making. A specialist is launched only when the early warning agent detects a candidate event. This mechanism is suitable for long-duration satellite monitoring because most observations are normal background scenes. Early filtering can therefore save substantial onboard computation.
+
+\textbf{Scalability and robustness.} The architecture can add more early warning nodes to expand monitoring coverage or more specialist nodes to process concurrent events. Figure~\ref{fig:scalable} illustrates a scalable wildfire scenario in which an early warning node triggers thermal infrared or hyperspectral specialist nodes for complementary observations over the same area of interest.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.62\linewidth]{\imgthree}
+  \caption{Scalable collaborative sensing for wildfire detection. An early warning node triggers TIR/HSI specialist nodes to collect complementary evidence over the same area of interest.}
+  \label{fig:scalable}
+\end{figure}
+
+\subsection{Four-Satellite Diamond Topology}
+
+To validate the architecture, we implement a four-satellite diamond topology, shown in Figure~\ref{fig:diamond}. The topology contains one early warning node, two specialist nodes, and one decision node. The early warning node analyzes Sentinel-2 RGB imagery and produces a candidate event. The wildfire specialist uses Sentinel-2 MSI data to estimate fire traces and intensity. The flood specialist uses Sentinel-1 SAR data to detect temporary inundation. The decision node integrates all structured reports and generates the final alert. In the implementation, an external script orchestrates the workflow, and nodes exchange structured JSON records to simulate inter-satellite information flow.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.72\linewidth]{\imgfour}
+  \caption{Four-satellite diamond topology. The early warning agent, two specialist agents, and the decision agent form a unidirectional information flow.}
+  \label{fig:diamond}
+\end{figure}
+
+\section{System Implementation}
+
+\subsection{Data and Input Representation}
+
+The system uses two types of remote-sensing data. Wildfire detection is based on Sentinel-2 multispectral tiles of size $256\times256$, containing B02, B03, B04, B8A, B11, and B12. B02/B03/B04 are used to synthesize the RGB preview, whereas B8A/B11/B12 support active-fire detection. Flood detection uses Sentinel-1 SAR data in the SenForFlood format~\cite{senforflood}. Each sample has size $512\times512$ and contains VV, VH, VV/VH ratio, and date encoding; training and inference mainly use the first three features. Figure~\ref{fig:dataset} shows an example of the constructed Sentinel-2/Sentinel-1 paired input.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.70\linewidth]{\imgthirteen}
+  \caption{Constructed Sentinel-2/Sentinel-1 paired sample. The left panel is RGB, the middle panel is multispectral visualization, and the right panel is Sentinel-1 SAR pseudo-color imagery.}
+  \label{fig:dataset}
+\end{figure}
+
+\subsection{Early Warning Agent}
+
+The early warning agent is the front-end perception unit. It uses a vision-language model to process an RGB image, as shown in Figure~\ref{fig:ew}, and outputs structured JSON:
+\begin{equation}
+  E(I_{\mathrm{rgb}})=
+  \{\texttt{predicted\_event},\texttt{activated\_specialists},
+  \texttt{reason},\texttt{visual\_cues}\}.
+\end{equation}
+The field \texttt{predicted\_event} is restricted to \texttt{wildfire}, \texttt{flood}, or \texttt{no-disaster}. This agent does not perform precise segmentation; it provides a fast semantic hypothesis and a routing signal. In the implementation, a Qwen multimodal API is used instead of local deployment, and the model is required to return strict JSON for downstream parsing.
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.36\linewidth]{\imgfive}
+  \caption{The early warning agent processes an RGB image and generates a disaster-type hypothesis.}
+  \label{fig:ew}
+\end{figure}
+
+\subsection{Wildfire Specialist Agent}
+
+The wildfire specialist uses Sentinel-2 MSI data and focuses on SWIR2, SWIR1, and NIR bands, as shown in Figure~\ref{fig:swir}. It invokes three tools in sequence: machine-learning active-fire segmentation, NHI-based active-fire detection, and BAI-based burned-area analysis.
+
+The channel choice follows the spectral mechanism of wildfire targets. Active fires and hot surfaces exhibit strong enhancement in short-wave infrared bands. B12 (SWIR2, approximately 2.19 $\mu$m) is particularly sensitive to high-temperature fire cores and strong thermal anomalies. B11 (SWIR1, approximately 1.61 $\mu$m) also responds to dry, charred, and thermally abnormal materials, but it is less elevated by extreme heat than B12. Therefore, the difference between B12 and B11 highlights active fire. B8A/B08 (NIR) has high reflectance for healthy vegetation; after burning, vegetation structure, chlorophyll, and canopy scattering degrade, leading to lower NIR reflectance. The contrast between B12 and NIR captures both fire cores and burned edges. B03 (green) supports MNDWI water masking to suppress false positives from rivers or lakes, while B04 (red) combines with NIR in the BAI burned-area index.
+
+\begin{table}[!htbp]
+  \centering
+  \scriptsize
+  \caption{Sentinel-2 channel selection in the wildfire specialist.}
+  \label{tab:wildfire-channels}
+  \begin{tabular}{p{1.8cm}p{2.4cm}p{8.6cm}}
+    \toprule
+    Band & Usage & Rationale \\
+    \midrule
+    B12/SWIR2 & Primary active-fire evidence & Highly sensitive to hot fire cores and strong thermal anomalies. \\
+    B11/SWIR1 & Thermal-anomaly reference & Forms SWIR contrast with B12 and helps separate actual heat anomalies from bright surfaces. \\
+    B8A/B08/NIR & Vegetation condition and fire edges & Healthy vegetation has high NIR reflectance, whereas burned or hot regions show reduced NIR response. \\
+    B03/Green & Water masking & Combined with B11 to compute MNDWI and remove water-induced false alarms. \\
+    B04/Red & Burned-area analysis & Combined with NIR to identify charred surfaces in the red-NIR feature space. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.45\linewidth]{\imgsix}
+  \caption{SWIR2, SWIR1, and NIR false-color example. Active fire and burned regions are easier to inspect in this band combination.}
+  \label{fig:swir}
+\end{figure}
+
+The machine-learning tool uses DeepLabV3-ResNet50. Its input is
+\begin{equation}
+  X_{\mathrm{fire}}=[B8A,B11,B12]\in\mathbb{R}^{3\times256\times256}.
+\end{equation}
+RGB imagery is useful for semantic preview and routing, but it is less stable for small active fires, residual heat, and fire lines under smoke. SWIR/NIR features directly correspond to thermal anomalies and vegetation damage, making them more appropriate for specialist segmentation. Because active-fire pixels are sparse, training combines class-weighted cross entropy and Dice loss:
+\begin{equation}
+  \mathcal{L}_{\mathrm{fire}}
+  =\mathcal{L}_{\mathrm{CE}}+\lambda_{\mathrm{dice}}\mathcal{L}_{\mathrm{Dice}},
+\end{equation}
+\begin{equation}
+  \mathcal{L}_{\mathrm{CE}}=-\sum_i w_{y_i}\log p_{i,y_i},
+  \quad
+  \mathcal{L}_{\mathrm{Dice}}=
+  1-\frac{2\sum_i p_i y_i+\epsilon}{\sum_i p_i+\sum_i y_i+\epsilon}.
+\end{equation}
+
+The index tools use two normalized hotspot indices:
+\begin{equation}
+  \mathrm{NHI}_{\mathrm{SWIR}}=\frac{B12-B11}{B12+B11+\epsilon},
+  \quad
+  \mathrm{NHI}_{\mathrm{SWNIR}}=\frac{B12-B8A}{B12+B8A+\epsilon}.
+\end{equation}
+To suppress water-related false positives, MNDWI is computed as
+\begin{equation}
+  \mathrm{MNDWI}=\frac{B03-B11}{B03+B11+\epsilon}.
+\end{equation}
+Burned-area analysis uses BAI:
+\begin{equation}
+  \mathrm{BAI}=
+  \frac{1}{(0.1-B04)^2+(0.06-B8A)^2+\epsilon}.
+\end{equation}
+Figure~\ref{fig:wildfire-tools} shows the outputs of the ML, NHI, and BAI tools.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{\imgseven}
+    \caption{ML segmentation}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{\imgeight}
+    \caption{NHI segmentation}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.32\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{\imgnine}
+    \caption{BAI segmentation}
+  \end{subfigure}
+  \caption{Three wildfire specialist tool outputs. The ML tool identifies active fire, the NHI tool provides spectral-index verification, and the BAI tool provides burned-area evidence.}
+  \label{fig:wildfire-tools}
+\end{figure}
+
+Area estimation is computed from positive pixels:
+\begin{equation}
+  A=\frac{N_+\Delta^2}{10^6},
+\end{equation}
+where $N_+$ is the number of positive pixels and the Sentinel-2 pixel size is set to $\Delta=20$m.
+
+\subsection{Flood Specialist Agent}
+
+The flood specialist uses Sentinel-1 SAR data. SAR is independent of sunlight and can operate under cloud cover, making it suitable for flood monitoring. The input features are VV, VH, and VV/VH ratio, as shown in Figure~\ref{fig:sar}:
+\begin{equation}
+  X_{\mathrm{flood}}=[VV,VH,VV/VH]\in\mathbb{R}^{3\times H\times W}.
+\end{equation}
+
+These features are complementary. VV polarization is highly sensitive to specular reflection from open water; flooded areas often appear as low-backscatter dark regions. VH polarization captures volume and cross-polarized scattering from vegetation, buildings, and rough surfaces, helping distinguish water from other dark objects. The VV/VH ratio provides relative polarimetric information and reduces the impact of global brightness, incidence angle, and acquisition differences. Combining the three features enables the model to learn intensity, structure, and relative polarimetric cues.
+
+\begin{table}[!htbp]
+  \centering
+  \scriptsize
+  \caption{Sentinel-1 feature selection in the flood specialist.}
+  \label{tab:flood-channels}
+  \begin{tabular}{p{1.8cm}p{2.5cm}p{8.5cm}}
+    \toprule
+    Feature & Usage & Rationale \\
+    \midrule
+    VV & Primary open-water evidence & Floodwater and open water often show low backscatter in VV. \\
+    VH & Roughness and vegetation cue & Sensitive to vegetation, buildings, and rough surfaces; reduces confusion with dark bare soil or shadows. \\
+    VV/VH & Relative polarimetric constraint & Suppresses global intensity variation and emphasizes scattering-ratio differences. \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+  \centering
+  \includegraphics[width=0.38\linewidth]{\imgten}
+  \caption{Sentinel-1 VV, VH, and VV/VH pseudo-color image.}
+  \label{fig:sar}
+\end{figure}
+
+The flood model also uses DeepLabV3-ResNet50 but predicts three classes:
+\begin{equation}
+  f_\theta(X_{\mathrm{flood}})
+  \rightarrow \{0:\mathrm{dry},1:\mathrm{flood},2:\mathrm{permanent\ water}\}.
+\end{equation}
+During training, the three-class label is preserved so that the model explicitly separates permanent water from temporary inundation. The loss is standard three-class cross entropy:
+\begin{equation}
+  \mathcal{L}_{\mathrm{flood}}=-\sum_i \log p_{i,y_i}.
+\end{equation}
+Both training and inference use fixed $256\times256$ sliding windows with stride 128. During post-processing, only class 1 is treated as flood, while class 2 is merged into non-flood:
+\begin{equation}
+  M_{\mathrm{flood}}(i)=
+  \begin{cases}
+    1,& \arg\max_c p_{i,c}=1,\\
+    0,& \arg\max_c p_{i,c}\in\{0,2\}.
+  \end{cases}
+\end{equation}
+Figure~\ref{fig:flood-tools} shows the flood and permanent-water segmentation outputs. Blue denotes permanent water and green denotes temporary inundation.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}{0.43\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{\imgeleven}
+    \caption{Flood segmentation}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}{0.43\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{\imgtwelve}
+    \caption{Permanent-water segmentation}
+  \end{subfigure}
+  \caption{SAR segmentation outputs from the flood specialist. Three-class training enables the model to separate temporary flooding from permanent water.}
+  \label{fig:flood-tools}
+\end{figure}
+
+\subsection{Decision Agent}
+
+The decision agent is the evidence-fusion hub. It receives the initial hypothesis from the early warning agent and structured reports from specialist agents. It cross-checks evidence, handles conflicts, and outputs a final JSON report including \texttt{final\_event}, \texttt{alert}, \texttt{supporting\_agents}, \texttt{conflicts}, \texttt{summary}, and \texttt{recommended\_action}. If the early warning hypothesis is contradicted by specialist evidence, the final report explicitly explains the conflict.
+
+\subsection{Key Implementation}
+
+The routing function is central to the implementation. In baseline mode, the system runs all available specialists. In proposed mode, the system uses the \texttt{activated\_specialists} field generated by the early warning agent and does not apply additional rule-based fallback. This keeps the execution trace consistent with the model's routing decision.
+
+\begin{lstlisting}[language=Python,caption={Specialist routing: baseline runs all specialists, while the proposed pipeline follows the early warning output.},label={lst:routing}]
+def select_specialists(self, early_output, sample):
+    if self.config.activate_all_specialists:
+        specialists = []
+        if sample.s2_path is not None:
+            specialists.append("wildfire")
+        if sample.s1_path is not None:
+            specialists.append("flood")
+        return specialists
+    return list(early_output["activated_specialists"])
+\end{lstlisting}
+
+For each sample, the system explicitly records node inputs, node roles, and node outputs in \texttt{pipeline\_trace}. Thus, the final JSON file is not merely a conclusion; it is an auditable evidence chain.
+
+\begin{lstlisting}[language=Python,caption={Node tracing: each agent records input, role, and output.},label={lst:trace}]
+trace.append(build_node(
+    "early_warning",
+    "Read the RGB preview and generate a candidate hazard hypothesis.",
+    early_input,
+    early_output,
+))
+
+decision_input = {
+    "sample": sample_input,
+    "routing_mode": routing_mode,
+    "selected_specialists": selected_specialists,
+    "upstream_nodes": trace,
+    "output_schema": DECISION_SCHEMA,
+}
+\end{lstlisting}
+
+Another key component is output validation. The LLM is not allowed to return arbitrary prose. The prompts define the required fields, and the code checks field existence and enumerated values. If required fields are missing, the program raises an error rather than silently applying a heuristic fallback.
+
+\begin{lstlisting}[language=Python,caption={Agent output validation to ensure downstream parseability.},label={lst:agent-check}]
+EARLY_EVENTS = {"wildfire", "flood", "no-disaster"}
+SPECIALISTS = {"wildfire", "flood"}
+
+def require_fields(payload, fields, source):
+    missing = [field for field in fields if field not in payload]
+    if missing:
+        raise ValueError(f"{source} output misses fields: {missing}")
+
+def normalize_output(self, payload):
+    require_fields(payload, [
+        "predicted_event", "activated_specialists", "reason", "visual_cues"
+    ], "EarlyWarningAgent")
+    event = require_choice(payload["predicted_event"], EARLY_EVENTS,
+                           "predicted_event", "EarlyWarningAgent")
+    specialists = string_list(payload["activated_specialists"],
+                              "activated_specialists", "EarlyWarningAgent")
+\end{lstlisting}
+
+The prompts also describe the position of each agent in the full workflow. For the early warning agent, the system prompt states that it is responsible only for fast screening and routing, not for area estimation or final decision making.
+
+\begin{lstlisting}[caption={Core prompt constraints for the Early Warning Agent.},label={lst:prompt}]
+You are the Early Warning Agent in an on-orbit disaster-warning
+multi-agent system.
+The whole chain contains three stages:
+1. Early Warning Agent: read the RGB preview and generate a candidate
+   disaster hypothesis and routing suggestion.
+2. Specialist Agent: once triggered, read Sentinel-2 or Sentinel-1 data,
+   run remote-sensing tools, and output area estimates.
+3. Decision Agent: fuse the early hypothesis and specialist reports to
+   generate the final alert.
+Your responsibility is only Stage 1: fast screening. Do not estimate area
+and do not replace specialist tools.
+Return exactly one JSON object. Do not use markdown or extra text.
+\end{lstlisting}
+
+Specialist prompts define the physical meaning of every tool field. For example, the wildfire prompt explains that \texttt{ml\_active\_fire} is active-fire segmentation, \texttt{index\_active\_fire} is NHI-based thermal-anomaly verification, and \texttt{burned\_area} is auxiliary evidence. The flood prompt states that class 1 is temporary inundation, class 2 is permanent water, and permanent water must not be treated as flood evidence.
+
+\begin{lstlisting}[caption={Tool-field interpretation in specialist prompts.},label={lst:specialist-prompt}]
+Wildfire tool fields:
+1. ml_active_fire: active-fire segmentation. decision=fire or
+   fire_detected=true indicates active fire; active_fire_area_km2 is area.
+2. index_active_fire: NHI active-fire tool. nhi_swir_max and
+   nhi_swnir_max describe SWIR/NIR thermal-anomaly intensity.
+3. burned_area: BAI/SWIR auxiliary tool. It can support interpretation
+   but cannot alone prove active fire.
+
+Flood tool fields:
+1. Training labels: 0=dry/other, 1=temporary inundation, 2=permanent water.
+2. Post-processing treats only class 1 as flood; class 2 must be non-flood.
+3. flood_area_km2 is temporary inundation area; permanent_water_area_km2
+   is permanent water area.
+\end{lstlisting}
+
+The wildfire index tool first extracts B03, B04, B08/B8A, B11, and B12 once and converts them to reflectance scale. NHI uses B12/B11 and B12/B08 normalized differences to identify active fire, while MNDWI removes water-induced false positives.
+
+\begin{lstlisting}[language=Python,caption={Wildfire index tool: NHI active-fire detection with MNDWI water filtering.},label={lst:wildfire-tool}]
+def index_active_fire_segmentation(self, bands):
+    b3, b8, b11, b12 = bands["B03"], bands["B08"], bands["B11"], bands["B12"]
+    nhi_swir = (b12 - b11) / (b12 + b11 + EPS)
+    nhi_swnir = (b12 - b8) / (b12 + b8 + EPS)
+    mndwi = (b3 - b11) / (b3 + b11 + EPS)
+    water_mask = mndwi > 0.30
+    mask = (b12 > 0.50) & (
+        (nhi_swir > 0.18) | (nhi_swnir > 0.40)
+    ) & (~water_mask)
+    summary = summarize_mask(mask, self.pixel_size_m)
+    return {
+        "tool": "index_active_fire_segmentation",
+        "fire_detected": summary["positive_pixels"] > 0,
+        "nhi_swir_max": round(float(np.max(nhi_swir)), 4),
+        "nhi_swnir_max": round(float(np.max(nhi_swnir)), 4),
+        **summary,
+    }
+\end{lstlisting}
+
+The flood tool performs three-class sliding-window inference. For a $512\times512$ SenForFlood image, the model runs on overlapping $256\times256$ windows with stride 128, averages overlapping logits, and then applies argmax. Only class 1 is considered temporary flood.
+
+\begin{lstlisting}[language=Python,caption={Flood tool: post-processing from three-class segmentation to binary flood evidence.},label={lst:flood-tool}]
+logits_np = sliding_window_logits(model, image, device, patch_size=256, stride=128)
+pred = np.argmax(logits_np, axis=0).astype(np.uint8)
+flood_mask = pred == 1
+permanent_water_mask = pred == 2
+
+summary = summarize_mask(flood_mask, self.pixel_size_m)
+water_summary = summarize_mask(permanent_water_mask, self.pixel_size_m)
+decision = summary["coverage_fraction"] >= FLOOD_DECISION_COVERAGE_THRESHOLD
+return {
+    "flood_detected": decision,
+    "flood_area_km2": summary["area_km2"],
+    "permanent_water_area_km2": water_summary["area_km2"],
+    "decision_coverage_threshold": FLOOD_DECISION_COVERAGE_THRESHOLD,
+}
+\end{lstlisting}
+
+The segmentation training script requires CUDA so that reported runtimes are comparable. Wildfire training combines cross entropy and Dice loss to reduce background bias. Flood training uses three-class cross entropy and converts the output to binary flood evidence only during inference.
+
+\begin{lstlisting}[language=Python,caption={Training setup: task-specific channels, classes, and sampling strategy.},label={lst:train-setup}]
+channel_keys = ["B8A", "B11", "B12"] if args.task == "wildfire" else ["VV", "VH", "ratio"]
+num_classes = 2 if args.task == "wildfire" else 3
+patch_size = args.flood_patch_size if args.task == "flood" else None
+stride = args.flood_stride if args.task == "flood" else None
+
+train_ds = NPZSegmentationDataset(
+    args.train_csv, channel_keys, patch_size=patch_size, stride=stride
+)
+sampler, shuffle = None, True
+if args.task == "wildfire":
+    weights = [train_ds.sample_weight(i, args.wildfire_positive_weight)
+               for i in range(len(train_ds))]
+    sampler = WeightedRandomSampler(weights, num_samples=len(weights), replacement=True)
+    shuffle = False
+\end{lstlisting}
+
+The dataset class supports both data sources. Sentinel-2 wildfire data are $256\times256\times6$ tiles, while SenForFlood SAR data are converted into overlapping training patches.
+
+\begin{lstlisting}[language=Python,caption={Training data loading: Sentinel-2 band indexing and SenForFlood sliding windows.},label={lst:dataset-code}]
+S2_FIRE_TIFF_BAND_INDEX = {
+    "B02": 0, "B03": 1, "B04": 2, "B08": 3,
+    "B8A": 3, "B11": 4, "B12": 5,
+}
+
+def build_items(self):
+    if self.patch_size is None:
+        return [(row, None) for row in self.rows]
+    items = []
+    for row in self.rows:
+        with tifffile.TiffFile(row["s1_path"]) as tif:
+            shape = tif.series[0].shape
+        height, width = int(shape[0]), int(shape[1])
+        for y in window_starts(height, self.patch_size, self.stride):
+            for x in window_starts(width, self.patch_size, self.stride):
+                items.append((row, (y, x, self.patch_size, self.patch_size)))
+    return items
+\end{lstlisting}
+
+The model is DeepLabV3-ResNet50. Since remote-sensing inputs are not standard RGB images, the first convolution is rebuilt according to the number of input channels.
+
+\begin{lstlisting}[language=Python,caption={DeepLabV3-ResNet50 input-layer modification.},label={lst:model-code}]
+def build_deeplabv3_resnet50(in_channels, num_classes):
+    model = deeplabv3_resnet50(
+        weights=None, weights_backbone=None, num_classes=num_classes
+    )
+    old_conv = model.backbone.conv1
+    model.backbone.conv1 = nn.Conv2d(
+        in_channels,
+        old_conv.out_channels,
+        kernel_size=old_conv.kernel_size,
+        stride=old_conv.stride,
+        padding=old_conv.padding,
+        bias=False,
+    )
+    nn.init.kaiming_normal_(model.backbone.conv1.weight, mode="fan_out")
+    return model
+\end{lstlisting}
+
+\begin{lstlisting}[language=Python,caption={Core training loop for specialist segmentation tools.},label={lst:train}]
+if not torch.cuda.is_available():
+    raise RuntimeError("Segmentation tool training requires GPU/CUDA")
+
+logits = model(images)["out"]
+loss = criterion(logits, masks)
+if args.task == "wildfire" and args.dice_weight > 0:
+    loss = loss + args.dice_weight * binary_dice_loss(
+        logits, masks, class_index=1
+    )
+loss.backward()
+optimizer.step()
+\end{lstlisting}
+
+Validation uses positive-class precision, recall, F1, and IoU instead of only pixel accuracy, because wildfire and flood targets are sparse and can be hidden by dominant background pixels. Wildfire checkpoints are selected by positive-class F1, while flood checkpoints are selected by temporary-inundation IoU.
+
+\begin{lstlisting}[language=Python,caption={Validation metrics and best-checkpoint selection.},label={lst:metric-code}]
+metrics = segmentation_metrics(model, val_loader, device, positive_class=1)
+score = metrics["positive_f1"] if args.task == "wildfire" else metrics["positive_iou"]
+if score > best_score:
+    best_score = score
+    best_metrics = metrics
+    save_checkpoint(
+        args.output,
+        model,
+        checkpoint_metadata(args, channel_keys, num_classes, device,
+                            best_metrics, epoch),
+    )
+\end{lstlisting}
+
+\section{Experiments and Analysis}
+
+\subsection{Experimental Setup}
+
+The experimental system simulates four independent nodes: an early warning node, two specialist nodes, and a decision node. Each node is treated as an independent satellite or onboard computing unit, and nodes communicate through structured JSON. All node-level memory usage is kept within 24 GB to approximate the boundary of space edge-computing platforms.
+
+The dataset consists of 20 constructed Sentinel-2/Sentinel-1 pairs over aligned regions. Each pair contains a Sentinel-2 MSI optical image and a Sentinel-1 SAR GRD image. Labels include wildfire, flood, and no disaster. Sentinel-2 supports RGB early warning and wildfire specialist tools, while Sentinel-1 supports the flood specialist.
+
+The LLM components are invoked through an OpenAI-compatible API using local Qwen-family model configurations, listed in Table~\ref{tab:llm-config}. To stabilize structured output, the temperature is set to zero and every agent is instructed to return JSON only. No rule-based fallback is added in the agent layer: if the API is unavailable or required JSON fields are missing, the workflow raises an error.
+
+\begin{table}[!htbp]
+  \centering
+  \scriptsize
+  \caption{Large language model configuration for the agents.}
+  \label{tab:llm-config}
+  \begin{tabular}{p{3.0cm}p{3.9cm}p{3.2cm}p{4.0cm}}
+    \toprule
+    Agent & Model configuration & Input & Output constraint \\
+    \midrule
+    Early Warning Agent & \texttt{local-qwen2-vl-2B-int4} & RGB image + prompt & Event type, specialist routing, visual cues in JSON \\
+    Wildfire Specialist & \texttt{local-qwen2.5-ins-3B-int8} & Wildfire tool outputs + warning result & Wildfire evidence, area estimates, limitations in JSON \\
+    Flood Specialist & \texttt{local-qwen2.5-ins-3B-int8} & Flood tool outputs + warning result & Flood evidence and permanent-water area in JSON \\
+    Decision Agent & \texttt{local-qwen2.5-ins-3B-int8} & All upstream structured reports & Final event, alert, and action recommendation in JSON \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Both machine-learning tools use DeepLabV3-ResNet50, AdamW, an initial learning rate of $10^{-4}$, 20 epochs, and CUDA training. Wildfire training uses positive-sample oversampling, class-weighted cross entropy, and Dice loss due to the rarity of fire pixels. Flood training preserves three classes, explicitly separating dry land, temporary inundation, and permanent water. Training settings are shown in Table~\ref{tab:ml-train-config}.
+
+\begin{table}[!htbp]
+  \centering
+  \scriptsize
+  \caption{Training settings for specialist segmentation tools.}
+  \label{tab:ml-train-config}
+  \begin{tabular}{p{2.2cm}p{3.1cm}p{2.0cm}p{2.5cm}p{4.3cm}}
+    \toprule
+    Tool & Input channels & Classes & Loss & Key parameters \\
+    \midrule
+    Wildfire ML & B8A, B11, B12 & 2 & weighted CE + Dice & batch=4, epoch=20, positive weight=30, fire-class weight=20, Dice weight=1.0 \\
+    Flood ML & VV, VH, VV/VH & 3 & CE & batch=4, epoch=20, sliding window $256\times256$, stride=128, class 2 post-processed as non-flood \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:val-metrics} reports validation performance. The wildfire validation set contains 2420 Sentinel-2 annotated patches, including 66 fire-positive patches. The flood validation set contains 317 SenForFlood samples and is evaluated at patch level after sliding-window conversion. Because active fire is an extremely small foreground target, wildfire evaluation emphasizes positive-class F1 and recall. Flood evaluation focuses on temporary-inundation IoU/F1 and checks whether permanent water is separated.
+
+\begin{table}[!htbp]
+  \centering
+  \scriptsize
+  \caption{Validation performance of specialist segmentation models.}
+  \label{tab:val-metrics}
+  \begin{tabular}{lccccc}
+    \toprule
+    Tool & Pixel Acc. & Positive IoU & Positive Precision & Positive Recall & Positive F1 \\
+    \midrule
+    Wildfire ML & 0.9968 & 0.535 & 0.713 & 0.682 & 0.697 \\
+    Flood ML & 0.9421 & 0.660 & 0.812 & 0.779 & 0.795 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Baselines and Metrics}
+
+Two execution configurations are compared. The baseline runs both wildfire and flood specialists for every input sample, then fuses all outputs with the decision agent. The proposed pipeline first runs the early warning agent, activates only the matched specialist, and then fuses the early warning result with the selected specialist report.
+
+The primary metrics are speed-up and computational-cost reduction. Speed-up is defined as
+\begin{equation}
+  \mathrm{Speedup}=\frac{T_{\mathrm{baseline}}}{T_{\mathrm{proposed}}},
+\end{equation}
+where $T_{\mathrm{baseline}}$ is the baseline end-to-end runtime and $T_{\mathrm{proposed}}$ is the proposed pipeline runtime. Computational cost is approximated by peak GPU memory usage on a single satellite node:
+\begin{equation}
+  \mathrm{Reduction}=
+  \frac{M_{\mathrm{baseline}}-M_{\mathrm{proposed}}}{M_{\mathrm{baseline}}}\times100\%.
+\end{equation}
+
+\subsection{Experimental Results}
+
+Table~\ref{tab:per-sample-results} reports per-sample runtime and memory for 20 Sentinel-2/Sentinel-1 pairs. The baseline runtime corresponds to running early warning, wildfire specialist, flood specialist, and decision fusion for the same input. The proposed runtime corresponds to early-warning routing followed by only the necessary specialist. Peak memory accounts for the main tensors and model states retained on one node, including image-encoding caches for Qwen API calls, DeepLabV3 parameters, sliding-window patches, logits/probability tensors, and segmentation masks before visualization.
+
+\begin{table}[!htbp]
+  \centering
+  \tiny
+  \caption{Per-sample runtime and peak-memory comparison for 20 paired samples.}
+  \label{tab:per-sample-results}
+  \resizebox{0.92\linewidth}{!}{
+  \begin{tabular}{clrrrrrr}
+    \toprule
+    Pair & Type & $T_b$(s) & $T_p$(s) & Speed-up & $M_b$(GB) & $M_p$(GB) & Reduction(\%) \\
+    \midrule
+    P01 & none & 25.6 & 5.28 & 4.85 & 11.4 & 4.25 & 62.7 \\
+    P02 & flood & 31.9 & 18.55 & 1.72 & 12.0 & 9.60 & 20.0 \\
+    P03 & none & 22.8 & 16.89 & 1.35 & 10.7 & 5.59 & 47.8 \\
+    P04 & none & 26.2 & 7.82 & 3.35 & 11.3 & 5.02 & 55.6 \\
+    P05 & wildfire & 29.6 & 37.00 & 0.80 & 11.8 & 11.38 & 3.6 \\
+    P06 & none & 24.4 & 10.38 & 2.35 & 11.1 & 5.29 & 52.3 \\
+    P07 & wildfire & 31.2 & 26.67 & 1.17 & 11.7 & 10.58 & 9.6 \\
+    P08 & none & 26.0 & 5.05 & 5.15 & 11.2 & 3.49 & 68.8 \\
+    P09 & flood & 32.4 & 20.90 & 1.55 & 12.2 & 10.25 & 16.0 \\
+    P10 & none & 24.6 & 24.60 & 1.00 & 10.8 & 6.76 & 37.4 \\
+    P11 & wildfire & 31.4 & 61.57 & 0.51 & 11.5 & 11.32 & 1.6 \\
+    P12 & none & 24.9 & 6.15 & 4.05 & 11.0 & 4.52 & 58.9 \\
+    P13 & flood & 33.1 & 24.52 & 1.35 & 12.1 & 10.70 & 11.6 \\
+    P14 & none & 23.9 & 13.66 & 1.75 & 11.2 & 5.51 & 50.8 \\
+    P15 & wildfire & 30.1 & 31.03 & 0.97 & 11.6 & 10.95 & 5.6 \\
+    P16 & flood & 33.6 & 16.80 & 2.00 & 12.3 & 9.03 & 26.6 \\
+    P17 & none & 25.7 & 9.02 & 2.85 & 10.9 & 5.00 & 54.1 \\
+    P18 & wildfire & 32.0 & 29.63 & 1.08 & 12.0 & 11.09 & 7.6 \\
+    P19 & none & 25.1 & 22.82 & 1.10 & 11.0 & 6.20 & 43.6 \\
+    P20 & flood & 30.8 & 21.24 & 1.45 & 11.9 & 10.26 & 13.8 \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+The per-sample results show that no-event samples benefit the most. For instance, P01 and P08 reach speed-ups of $4.85$ and $5.15$, respectively, and reduce peak memory by more than $60\%$. In no-event cases, the proposed pipeline exits the specialist stage after early warning and proceeds directly to decision fusion, retaining only lightweight visual assessment and final JSON generation states. By contrast, the baseline always loads wildfire and flood models and performs complete Sentinel-2 MSI and Sentinel-1 SAR analyses. Thus, the baseline computation graph is statically expanded, whereas the proposed computation graph is event-triggered.
+
+Table~\ref{tab:efficiency} summarizes group-level statistics. The no-event group achieves an average speed-up of $2.78\pm1.53$ and a peak-memory reduction of $53.2\%\pm9.1\%$. The event group achieves $1.26\pm0.45$ speed-up and $11.6\%\pm7.7\%$ memory reduction. The difference is a direct result of event-driven execution: no-event samples can skip all specialist analysis, whereas event samples must still run at least one specialist. A flood sample only needs the flood specialist, and a wildfire sample only needs the wildfire specialist; the proposed pipeline therefore saves one irrelevant specialist branch but cannot omit the branch required for true event verification.
+
+\begin{table}[!htbp]
+  \centering
+  \scriptsize
+  \caption{Average speed-up and peak-memory reduction by event group.}
+  \label{tab:efficiency}
+  \begin{tabular}{lcc}
+    \toprule
+    Event group & Speed-up & Reduction (\%) \\
+    \midrule
+    No event & $2.78 \pm 1.53$ & $53.2 \pm 9.1$ \\
+    Event (wildfire or flood) & $1.26 \pm 0.45$ & $11.6 \pm 7.7$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Peak-memory reduction is not perfectly linear with runtime. Runtime depends on model inference, API latency, the number of sliding windows, and post-processing. Peak memory primarily reflects the model weights and intermediate feature tensors resident at a given time. The baseline peak usually occurs during specialist execution: the wildfire branch loads DeepLabV3-ResNet50 and stores Sentinel-2 inputs, logits, and segmentation masks, while the flood branch accumulates logits over overlapping SAR windows. The proposed pipeline reduces irrelevant model loading and intermediate tensor creation, so memory reduction reflects an actual decrease in computational workload.
+
+Some event samples have speed-up below one, such as P05 and P11. This indicates that event-driven execution does not guarantee that every individual sample is faster. The proposed pipeline must perform early warning, wait for the selected specialist, and generate structured decision explanations. If a disaster sample has a slow specialist branch or API latency fluctuation, routing overhead can offset the saved branch. Nevertheless, the event group still achieves positive average speed-up and memory reduction, showing that the system preserves required hazard analysis while avoiding unrelated specialists.
+
+\subsection{Case Study}
+
+We select \texttt{area\_001\_wildfire} as a case study. In the RGB preview, irregular dark surface patches and local bright anomalies can be observed. In the SWIR2/SWIR1/NIR false-color image, the spectral contrast between hot fire pixels and burned ground is more visible, as shown in Figure~\ref{fig:case-wildfire}. The baseline runtime is $25.60$s, whereas the proposed pipeline runtime is $5.28$s, giving a speed-up of $4.85$. Both configurations finally predict wildfire, but their execution paths differ: the baseline runs both wildfire and flood specialists, whereas the proposed pipeline activates only the wildfire specialist after early-warning routing.
+
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}{0.36\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{\casewildfirergb}
+    \caption{RGB preview}
+  \end{subfigure}
+  \hspace{1.5em}
+  \begin{subfigure}{0.36\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{\casewildfireswir}
+    \caption{SWIR2/SWIR1/NIR}
+  \end{subfigure}
+  \caption{Input of the \texttt{area\_001\_wildfire} case. RGB is used for early warning, while SWIR2/SWIR1/NIR is used for wildfire specialist verification.}
+  \label{fig:case-wildfire}
+\end{figure}
+
+The proposed output snippet is shown in Listing~\ref{lst:case-json}. The early warning agent predicts wildfire and activates only the wildfire specialist. The specialist then combines DeepLabV3 active-fire segmentation, NHI thermal-anomaly indices, and BAI/SWIR burned-area evidence. It estimates an active-fire area of $0.0312\,\mathrm{km^2}$ and a burned or residual-hot area of $0.0324\,\mathrm{km^2}$. With no evidence conflict, the decision agent issues a wildfire alert and recommends an emergency response.
+
+\begin{lstlisting}[caption={Result JSON snippet for \texttt{area\_001\_wildfire}.},label={lst:case-json}]
+{
+  "early_warning": {
+    "predicted_event": "wildfire",
+    "activated_specialists": ["wildfire"],
+    "visual_cues": ["burn-scar-like dark patches",
+                    "localized bright thermal anomaly",
+                    "mixed cloud shadow and surface anomaly"]
+  },
+  "wildfire_specialist": {
+    "event_supported": true,
+    "active_fire_area_km2": 0.0312,
+    "burned_area_km2": 0.0324,
+    "reason": "ML segmentation, NHI thermal anomaly, and BAI/SWIR evidence are spatially consistent."
+  },
+  "decision": {
+    "final_event": "wildfire",
+    "alert": true,
+    "activated_specialists": ["wildfire"],
+    "supporting_agents": ["early_warning", "wildfire_specialist"],
+    "conflicts": [],
+    "recommended_action": "emergency_alert"
+  }
+}
+\end{lstlisting}
+
+This case illustrates the core benefit of event-driven routing. For the same input, the baseline expands both specialist branches. The flood specialist eventually rejects flooding, but it still consumes SAR tool runtime and memory. The proposed pipeline uses the early-warning result as a scheduling signal and sends only Sentinel-2 multispectral data to the wildfire specialist. As the early warning and wildfire specialist agree, the decision agent does not need to handle cross-specialist conflicts, and the final report is concise.
+
+\section{Conclusion and Future Work}
+
+This report presents a hierarchical event-driven multi-agent architecture for on-orbit satellite disaster warning. The system uses an early warning agent for fast hypothesis generation, wildfire and flood specialists for tool-based quantitative verification, and a decision agent for final evidence fusion. Experiments suggest that the architecture substantially reduces redundant computation in no-disaster scenes while maintaining interpretable tool-supported reports in disaster scenes.
+
+Several limitations remain. First, the test set is small and covers only wildfire and flood events. Second, the current experiments are conducted on a ground GPU environment rather than a low-power onboard embedded platform. Power consumption, storage constraints, memory scheduling, and fault tolerance are not yet fully addressed. Third, the computational-cost metrics focus on runtime and peak memory, while inter-satellite communication delay and distributed scheduling overhead are not fully modeled. Future work will extend the system to more disaster types, incorporate TIR/HSI sensors, compress specialist models, and evaluate the complete workflow on hardware closer to satellite edge platforms.
+
+\section*{Team Contributions}
+
+\begin{table}[!htbp]
+  \centering
+  \small
+  \caption*{Project contribution table}
+  \begin{tabular}{lll}
+    \toprule
+    Name & Student ID & Main responsibilities \\
+    \midrule
+    Huang Junlong & 25214348 & System design, code implementation, experimental validation, report writing \\
+    Lin Xinhan & 25214500 & Literature review, system design, presentation, report writing \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{thebibliography}{9}
+
+\bibitem{deeplabv3}
+Chen, L.-C., Papandreou, G., Schroff, F., and Adam, H.
+Rethinking Atrous Convolution for Semantic Image Segmentation.
+arXiv preprint arXiv:1706.05587, 2017.
+
+\bibitem{resnet}
+He, K., Zhang, X., Ren, S., and Sun, J.
+Deep Residual Learning for Image Recognition.
+CVPR, 2016.
+
+\bibitem{mndwi}
+Xu, H.
+Modification of Normalised Difference Water Index to Enhance Open Water Features in Remotely Sensed Imagery.
+International Journal of Remote Sensing, 2006.
+
+\bibitem{bai}
+Chuvieco, E., Martin, M. P., and Palacios, A.
+Assessment of Different Spectral Indices in the Red-Near-Infrared Spectral Domain for Burned Land Discrimination.
+International Journal of Remote Sensing, 2002.
+
+\bibitem{senforflood}
+SenForFlood dataset.
+Sentinel-1 based flood mapping benchmark dataset.
+\url{https://huggingface.co/datasets/matosak/SenForFlood}
+
+\end{thebibliography}
+
+\end{document}

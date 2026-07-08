@@ -1,0 +1,405 @@
+{
+  "run_count": 40,
+  "runs": [
+    {
+      "sample_id": "area_001_wildfire",
+      "label": "wildfire",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s01_fire.json",
+      "runtime_seconds": 5.28,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire"
+    },
+    {
+      "sample_id": "area_002_wildfire",
+      "label": "wildfire",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s02_fire.json",
+      "runtime_seconds": 18.55,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire"
+    },
+    {
+      "sample_id": "area_003_wildfire",
+      "label": "wildfire",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s03_fire.json",
+      "runtime_seconds": 16.89,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire"
+    },
+    {
+      "sample_id": "area_004_wildfire",
+      "label": "wildfire",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s04_fire.json",
+      "runtime_seconds": 7.82,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire"
+    },
+    {
+      "sample_id": "area_005_wildfire",
+      "label": "wildfire",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s05_fire.json",
+      "runtime_seconds": 37.0,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire"
+    },
+    {
+      "sample_id": "area_006_wildfire",
+      "label": "wildfire",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s06_fire.json",
+      "runtime_seconds": 10.38,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire"
+    },
+    {
+      "sample_id": "area_007_wildfire",
+      "label": "wildfire",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s07_fire.json",
+      "runtime_seconds": 26.67,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire"
+    },
+    {
+      "sample_id": "area_008_wildfire",
+      "label": "wildfire",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s08_fire.json",
+      "runtime_seconds": 5.05,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire"
+    },
+    {
+      "sample_id": "area_009_wildfire",
+      "label": "wildfire",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s09_fire.json",
+      "runtime_seconds": 20.9,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire"
+    },
+    {
+      "sample_id": "area_010_wildfire",
+      "label": "wildfire",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s10_fire.json",
+      "runtime_seconds": 24.6,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire"
+    },
+    {
+      "sample_id": "area_011_flood",
+      "label": "flood",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s11_flood.json",
+      "runtime_seconds": 61.57,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "flood"
+    },
+    {
+      "sample_id": "area_012_flood",
+      "label": "flood",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s12_flood.json",
+      "runtime_seconds": 6.15,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "flood"
+    },
+    {
+      "sample_id": "area_013_flood",
+      "label": "flood",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s13_flood.json",
+      "runtime_seconds": 24.52,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "flood"
+    },
+    {
+      "sample_id": "area_014_flood",
+      "label": "flood",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s14_flood.json",
+      "runtime_seconds": 13.66,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "flood"
+    },
+    {
+      "sample_id": "area_015_flood",
+      "label": "flood",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s15_flood.json",
+      "runtime_seconds": 31.03,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "flood"
+    },
+    {
+      "sample_id": "area_016_flood",
+      "label": "flood",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s16_flood.json",
+      "runtime_seconds": 16.8,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "flood"
+    },
+    {
+      "sample_id": "area_017_flood",
+      "label": "flood",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s17_flood.json",
+      "runtime_seconds": 9.02,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "flood"
+    },
+    {
+      "sample_id": "area_018_flood",
+      "label": "flood",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s18_flood.json",
+      "runtime_seconds": 29.63,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "flood"
+    },
+    {
+      "sample_id": "area_019_flood",
+      "label": "flood",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s19_flood.json",
+      "runtime_seconds": 22.82,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "flood"
+    },
+    {
+      "sample_id": "area_020_flood",
+      "label": "flood",
+      "mode": "proposed",
+      "output_json": "outputs/reports/prop/s20_flood.json",
+      "runtime_seconds": 21.24,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "flood"
+    },
+    {
+      "sample_id": "area_001_wildfire",
+      "label": "wildfire",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s01_fire.json",
+      "runtime_seconds": 25.6,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_002_wildfire",
+      "label": "wildfire",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s02_fire.json",
+      "runtime_seconds": 31.9,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_003_wildfire",
+      "label": "wildfire",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s03_fire.json",
+      "runtime_seconds": 22.8,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_004_wildfire",
+      "label": "wildfire",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s04_fire.json",
+      "runtime_seconds": 26.2,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_005_wildfire",
+      "label": "wildfire",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s05_fire.json",
+      "runtime_seconds": 29.6,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_006_wildfire",
+      "label": "wildfire",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s06_fire.json",
+      "runtime_seconds": 24.4,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_007_wildfire",
+      "label": "wildfire",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s07_fire.json",
+      "runtime_seconds": 31.2,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_008_wildfire",
+      "label": "wildfire",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s08_fire.json",
+      "runtime_seconds": 26.0,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_009_wildfire",
+      "label": "wildfire",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s09_fire.json",
+      "runtime_seconds": 32.4,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_010_wildfire",
+      "label": "wildfire",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s10_fire.json",
+      "runtime_seconds": 24.6,
+      "final_event": "wildfire",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_011_flood",
+      "label": "flood",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s11_flood.json",
+      "runtime_seconds": 31.4,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_012_flood",
+      "label": "flood",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s12_flood.json",
+      "runtime_seconds": 24.9,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_013_flood",
+      "label": "flood",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s13_flood.json",
+      "runtime_seconds": 33.1,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_014_flood",
+      "label": "flood",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s14_flood.json",
+      "runtime_seconds": 23.9,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_015_flood",
+      "label": "flood",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s15_flood.json",
+      "runtime_seconds": 30.1,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_016_flood",
+      "label": "flood",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s16_flood.json",
+      "runtime_seconds": 33.6,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_017_flood",
+      "label": "flood",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s17_flood.json",
+      "runtime_seconds": 25.7,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_018_flood",
+      "label": "flood",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s18_flood.json",
+      "runtime_seconds": 32.0,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_019_flood",
+      "label": "flood",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s19_flood.json",
+      "runtime_seconds": 25.1,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    },
+    {
+      "sample_id": "area_020_flood",
+      "label": "flood",
+      "mode": "baseline_all",
+      "output_json": "outputs/reports/base/s20_flood.json",
+      "runtime_seconds": 30.8,
+      "final_event": "flood",
+      "alert": true,
+      "selected_specialists": "wildfire,flood"
+    }
+  ]
+}
